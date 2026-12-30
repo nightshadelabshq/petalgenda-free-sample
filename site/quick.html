@@ -48,7 +48,7 @@ function show(){
  const plan=Quick.pick(PG.activities,c,Math.random,last);
  if(!plan){
   const tips=Quick.loosen(PG.activities,c).map(advice);
-  out.innerHTML=`<div class="empty"><h2>Nothing fits all of that</h2>${tips.length?`<p>Try one of these:</p><ul>${tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:'<p>Loosen two things at once: allow more time, tick more supplies, or clear the age and place.</p>'}</div>`;
+  out.innerHTML=`<div class="empty"><h2>Nothing fits all of that</h2>${tips.length?`<p>Try one of these:</p><ul>${tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:`<p>Change two things at once: ${c.people<Math.min(...PG.activities.map(a=>a.min))?'gather more people, ':''}allow more time, tick more supplies, or clear the age and place.</p>`}</div>`;
  }else{
   const only=plan.key===last;last=plan.key;
   const run=`run.html?parts=${plan.parts.map(a=>encodeURIComponent(a.id)).join(',')}&people=${c.people}`;

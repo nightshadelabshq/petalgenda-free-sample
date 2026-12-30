@@ -4,3 +4,4 @@
 .supplies>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:0 14px}
 .supplies .check{min-height:44px;align-items:center}
 .button.big{width:100%;min-height:72px;font-size:1.5rem}
+details.answer{margin-top:8px}details.answer summary{cursor:pointer;min-height:32px;text-decoration:underline}

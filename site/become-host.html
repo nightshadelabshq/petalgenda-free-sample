@@ -18,7 +18,7 @@
 <label>Area (invented)<select id="hArea"></select></label>
 <fieldset><legend>Ages you would serve</legend><div class="checks" id="hAges"></div></fieldset>
 <fieldset><legend>Places you would serve</legend><div class="checks" id="hPlaces"></div><p>Bars and venues and Offices are for adult ages only.</p></fieldset>
-<fieldset><legend>Activities you most enjoy (up to 8)</legend><div class="checks" id="hActs"></div></fieldset>
+<fieldset><legend>Activities you most enjoy (up to 8)</legend><label>Find an activity by word<input type="search" id="hActsFind"></label><div class="checks picker" id="hActs" tabindex="0" role="group" aria-label="Activity list"></div></fieldset>
 <label>Description<textarea id="hAbout" rows="5" maxlength="600"></textarea></label>
 <p class="form-error" id="error" role="alert"></p>
 <p><button type="submit" class="button">Preview my profile</button></p>
@@ -36,6 +36,7 @@ $('hAges').innerHTML=H.checks(PG.ages,'age');
 $('hPlaces').innerHTML=H.checks(PG.places,'place');
 const sorted=[...PG.activities].sort((a,b)=>a.title.localeCompare(b.title));
 $('hActs').innerHTML=H.checks(sorted,'act');
+H.finder($('hActsFind'),$('hActs'));
 function sync(){
  const ages=H.checked(form,'age'),places=H.checked(form,'place');
  const adultPlace=places.some(p=>H.adultOnly.includes(p)),young=ages.some(a=>!H.adultAges.includes(a));
@@ -50,7 +51,7 @@ function sync(){
  }
  for(const i of form.querySelectorAll('[data-group=act]'))i.disabled=!i.checked&&n>=8;
 }
-form.addEventListener('input',()=>{sync();$('preview').innerHTML='';$('error').textContent='';});
+form.addEventListener('input',e=>{if(e.target.id==='hActsFind')return;sync();$('preview').innerHTML='';$('error').textContent='';});
 form.addEventListener('submit',e=>{e.preventDefault();sync();
  const h={id:'preview',name:$('hName').value.trim(),area:$('hArea').value,ages:H.checked(form,'age'),places:H.checked(form,'place'),activities:H.checked(form,'act'),about:$('hAbout').value.trim()};
  const allows=p=>find(PG.places,p).ages;

@@ -9,3 +9,5 @@
 .form-error{font-weight:700;margin:0}
 .send{margin:18px 0}
 .card .sample-label{align-self:flex-start}
+.form .picker{max-height:20rem;overflow:auto;padding:6px;border:1px solid #7a1f4b55;border-radius:10px}
+.form .picker label.no-match,.form .picker label[hidden]{display:none}

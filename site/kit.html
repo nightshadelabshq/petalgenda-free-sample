@@ -18,7 +18,7 @@
 <div class="foot"><footer class="wrap tail"><span>Petalgenda · A Nightshade Labs project</span><nav class="footer-nav" aria-label="Footer navigation"><a href="mailto:nightshadelabshq@gmail.com">Contact Us</a><a href="privacy.html">Privacy Policy</a></nav><span class="copyright">© 2026 Nightshade Labs</span></footer></div>
 <script src="data.js"></script><script src="common.js"></script>
 <script>
-const {PG,esc,param,chips,find,activity,activityCard}=P;
+const {hostLink,PG,esc,param,chips,find,activity,activityCard}=P;
 const id=param('id'),printKit=find(PG.printKits,id),k=printKit||find(PG.itemKits,id),box=document.getElementById('detail'),hero=document.querySelector('.page-hero');
 const list=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
 if(!k){hero.querySelector('h1').textContent='Kit not found';box.innerHTML='<p><a href="kits.html">Browse all kits</a></p>';}
@@ -33,7 +33,7 @@ else{
   :`<div class="two"><section class="box"><h2>What is in the box</h2>${list(k.inBox)}</section><section class="box"><h2>What you supply</h2>${list(k.youSupply)}</section></div>
    <h2>Activities it uses</h2><ul class="cards">${k.uses.map(activity).filter(Boolean).map(activityCard).join('')}</ul>`;
  box.innerHTML=`${chips(k)}<div class="two"><section class="box" aria-labelledby="self"><h2 id="self">Run it yourself</h2>${self}</section>
- <section class="box" aria-labelledby="hosted"><h2 id="hosted">Get a host</h2><p>Browse sample hosts. Booking is a preview and is not available yet.</p><p class="actions"><a class="button" href="hosts.html?place=${encodeURIComponent(k.places[0])}">Get a host</a></p></section></div>
+ <section class="box" aria-labelledby="hosted"><h2 id="hosted">Get a host</h2><p>Browse sample hosts. Booking is a preview and is not available yet.</p><p class="actions"><a class="button" href="${esc(hostLink(k))}">Get a host</a></p></section></div>
  ${body}<p class="quiet">Sample content; not yet tested with live groups.</p><p><a href="kits.html">All kits</a></p>`;
 }
 </script>

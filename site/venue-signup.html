@@ -17,7 +17,7 @@
 <label>Venue name (made up)<input id="vName" maxlength="60"></label>
 <label>Venue type<select id="vType"></select></label>
 <fieldset><legend>Ages you serve</legend><div class="checks" id="vAges"></div></fieldset>
-<fieldset><legend>Activities wanted (optional)</legend><div class="checks" id="vActs"></div></fieldset>
+<fieldset><legend>Activities wanted (optional)</legend><label>Find an activity by word<input type="search" id="vActsFind"></label><div class="checks picker" id="vActs" tabindex="0" role="group" aria-label="Activity list"></div></fieldset>
 <label>Group size (number of people)<input id="vSize" type="number" min="1" max="500" step="1" inputmode="numeric"></label>
 <label>Notes (optional, no personal details)<textarea id="vNotes" rows="4" maxlength="600"></textarea></label>
 <p class="form-error" id="error" role="alert"></p>
@@ -34,6 +34,7 @@ const {PG,esc,options,find,chips,activity,placeName}=P,H=P.hosts,$=id=>document.
 $('vType').innerHTML=options(PG.places,'Choose a venue type');
 $('vAges').innerHTML=H.checks(PG.ages,'age');
 $('vActs').innerHTML=H.checks([...PG.activities].sort((a,b)=>a.title.localeCompare(b.title)),'act');
+H.finder($('vActsFind'),$('vActs'));
 function sync(){
  const place=find(PG.places,$('vType').value),ages=H.checked(form,'age').filter(a=>!place||place.ages.includes(a));
  for(const i of form.querySelectorAll('[data-group=age]')){const ok=!place||place.ages.includes(i.value);i.disabled=!ok;i.parentElement.hidden=!ok;if(!ok)i.checked=false;}
@@ -42,7 +43,7 @@ function sync(){
   i.parentElement.hidden=!fits;if(!fits)i.checked=false;
  }
 }
-form.addEventListener('input',()=>{sync();$('preview').innerHTML='';$('error').textContent='';});
+form.addEventListener('input',e=>{if(e.target.id==='vActsFind')return;sync();$('preview').innerHTML='';$('error').textContent='';});
 form.addEventListener('submit',e=>{e.preventDefault();sync();
  const name=$('vName').value.trim(),type=$('vType').value,ages=H.checked(form,'age'),acts=H.checked(form,'act'),size=Number($('vSize').value),notes=$('vNotes').value.trim();
  let bad='';

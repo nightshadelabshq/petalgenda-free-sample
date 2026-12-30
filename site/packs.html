@@ -25,14 +25,14 @@
 <div class="foot"><footer class="wrap tail"><span>Petalgenda · A Nightshade Labs project</span><nav class="footer-nav" aria-label="Footer navigation"><a href="mailto:nightshadelabshq@gmail.com">Contact Us</a><a href="privacy.html">Privacy Policy</a></nav><span class="copyright">© 2026 Nightshade Labs</span></footer></div>
 <script src="data.js"></script><script src="common.js"></script>
 <script>
-const {PG,esc,chips,options,filterList,agePlace}=P;
+const {hostLink,PG,esc,chips,options,filterList,agePlace}=P;
 document.getElementById('fAge').innerHTML=options(PG.ages,'All ages');
 document.getElementById('fPlace').innerHTML=options(PG.places,'Any place');
 const controls={age:'fAge',place:'fPlace'},el=id=>document.getElementById(id);
 
 const first={id:'ready-to-run-01',href:'pack.html',title:'Ready-to-Run Activity Pack 01',summary:'Six seated activities with printable host pages and quick cues, plus a free Café sample page.',ages:['adults','seniors'],places:['senior','venue','apartment'],meta:'6 activities · 15 or 30 minutes each'};
 const card=k=>{const href=k.href||'pack-view.html?id='+encodeURIComponent(k.id);
- return `<li class="card" data-id="${esc(k.id)}"><h3><a href="${href}">${esc(k.title)}</a></h3><p>${esc(k.summary)}</p><p class="meta">${esc(k.meta||`${k.contents.length} activities · ${k.minutes} min in all`)}</p>${chips(k)}<div class="actions"><a class="ghost" href="${href}">See the pack</a><a class="ghost" href="hosts.html?place=${encodeURIComponent(k.places[0])}">Get a host</a></div></li>`};
+ return `<li class="card" data-id="${esc(k.id)}"><h3><a href="${href}">${esc(k.title)}</a></h3><p>${esc(k.summary)}</p><p class="meta">${esc(k.meta||`${k.contents.length} activities · ${k.minutes} min in all`)}</p>${chips(k)}<div class="actions"><a class="ghost" href="${href}">See the pack</a><a class="ghost" href="${esc(hostLink(k))}">Get a host</a></div></li>`};
 filterList({controls,items:[first,...PG.packs],match:agePlace,card,target:el('list'),count:el('count'),noun:'pack'});
 </script>
 </body>

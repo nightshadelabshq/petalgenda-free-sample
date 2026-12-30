@@ -18,14 +18,14 @@
 <div class="foot"><footer class="wrap tail"><span>Petalgenda · A Nightshade Labs project</span><nav class="footer-nav" aria-label="Footer navigation"><a href="mailto:nightshadelabshq@gmail.com">Contact Us</a><a href="privacy.html">Privacy Policy</a></nav><span class="copyright">© 2026 Nightshade Labs</span></footer></div>
 <script src="data.js"></script><script src="common.js"></script>
 <script>
-const {hostLink,PG,esc,param,chips,find}=P;
+const {freeLink,hostLink,PG,esc,param,chips,find}=P;
 const k=find(PG.packs,param('id')),box=document.getElementById('detail'),hero=document.querySelector('.page-hero');
 if(!k){hero.querySelector('h1').textContent='Pack not found';box.innerHTML='<p><a class="back" href="packs.html">Browse all packs</a></p>';}
 else{
  document.title=k.title+' | Petalgenda';
  hero.querySelector('h1').textContent=k.title;hero.querySelector('h1+p').textContent=k.summary;
  box.innerHTML=`${chips(k)}<p class="meta">${k.contents.length} activities · ${k.minutes} minutes in all</p>
- <div class="two"><section class="box" aria-labelledby="self"><h2 id="self">Run it yourself</h2><p>The pack is written so you can lead it: setup, opening line, timed prompts, an easier option and a safety note for each activity. It comes with a screen edition that shows each prompt, your host cue and a timer.</p><p class="actions"><button type="button" disabled>Buying is not available yet</button><a class="ghost" href="activities.html">Run a free activity now</a></p></section>
+ <div class="two"><section class="box" aria-labelledby="self"><h2 id="self">Run it yourself</h2><p>The pack is written so you can lead it: setup, opening line, timed prompts, an easier option and a safety note for each activity. It comes with a screen edition that shows each prompt, your host cue and a timer.</p><p class="actions"><button type="button" disabled>Buying is not available yet</button><a class="ghost" href="${esc(freeLink(k))}">Run a free activity now</a></p></section>
  <section class="box" aria-labelledby="hosted"><h2 id="hosted">Get a host</h2><p>Prefer someone else to lead? Browse sample hosts. Booking is a preview and is not available yet.</p><p class="actions"><a class="button" href="${esc(hostLink(k))}&amp;for=${esc(k.id)}">Get a host</a></p></section></div>
  <h2>What is inside</h2><ol class="contents">${k.contents.map(c=>`<li><h3>${esc(c.title)}</h3><p class="meta">${c.minutes} min</p><p>${esc(c.line)}</p></li>`).join('')}</ol>
  <p class="quiet">Sample content; not yet tested with live groups.</p><p><a class="back" href="packs.html">All packs</a></p>`;

@@ -33,7 +33,8 @@ const $=id=>document.getElementById(id),out=$('pick');
 $('qAge').innerHTML=options(PG.ages,'Any age');
 $('qPlace').innerHTML=options(PG.places,'Any place');
 $('qSupplies').innerHTML=PG.supplies.map(s=>`<label class="check"><input type="checkbox" value="${esc(s.id)}"> <span>${esc(s.name)}</span></label>`).join('');
-let last='';
+// The real head count, kept when it is planned as smaller groups.
+let last='',crowd=0;
 const read=()=>({people:Number($('qPeople').value),minutes:+$('qMinutes').value,age:$('qAge').value,place:$('qPlace').value,places:PG.places,supplies:[...document.querySelectorAll('#qSupplies input:checked')].map(i=>i.value)});
 function advice(t){
  if(t.what==='minutes')return `Allow ${t.value} minutes.`;
@@ -43,6 +44,8 @@ function advice(t){
  return 'Set kind of place to Any place.';
 }
 function apply(t){
+ if(t.what==='age')return ' <button type="button" data-set="qAge" data-value="">Use any age</button>';
+ if(t.what==='place')return ' <button type="button" data-set="qPlace" data-value="">Use any place</button>';
  if(t.what==='people')return ` <button type="button" data-set="qPeople" data-value="${t.value}">${t.value<Number($('qPeople').value)?`Plan for one group of ${t.value}`:`Plan for ${t.value} people`}</button>`;
  if(t.what==='minutes')return ` <button type="button" data-set="qMinutes" data-value="${t.value}">Use ${t.value} minutes</button>`;
  return '';
@@ -59,36 +62,44 @@ function show(restored){
  const c=read();
  if(!Number.isInteger(c.people)||c.people<1){out.innerHTML='<p class="empty">Enter the number of people as a whole number, 1 or more.</p>';$('qPeople').focus();return;}
  const plan=restored!==undefined?restored:Quick.pick(PG.activities,c,Math.random,last);
- keep({entries:entries(),plan,last});
- if(!plan){
+ keep({entries:entries(),plan,last,crowd});
+ if(!plan&&!P.together(c)){
+  out.innerHTML=`<div class="empty"><h2>That age and place do not go together</h2><p>${esc(P.mismatch(c))}</p><p>${apply({what:'age'})}${apply({what:'place'})}</p></div>`;
+ }else if(!plan){
   const changes=Quick.loosen(PG.activities,c),most=Math.max(...PG.activities.map(a=>a.max));
   // A very large room is planned group by group, even when something else must change too.
   if(c.people>most&&!changes.some(t=>t.what==='people'))changes.unshift({what:'people',value:most});
   const tips=changes.map(t=>`<li>${esc(advice(t))}${apply(t)}</li>`);
   out.innerHTML=`<div class="empty"><h2>Nothing fits all of that</h2>${tips.length?`<p>Try one of these:</p><ul>${tips.join('')}</ul>`:`<p>Change two things at once: ${c.people<Math.min(...PG.activities.map(a=>a.min))?'gather more people, ':''}allow more time, tick more supplies, or clear the age and place.</p>`}</div>`;
-  for(const b of out.querySelectorAll('[data-set]'))b.addEventListener('click',()=>{$(b.dataset.set).value=b.dataset.value;show();});
  }else{
   const only=restored===undefined&&plan.key===last;last=plan.key;
-  keep({entries:entries(),plan,last});
-  const more=plan.minutes<c.minutes?Quick.fuller(PG.activities,c,plan.minutes).map(advice):[];
+  keep({entries:entries(),plan,last,crowd});
+  const more=plan.minutes<c.minutes?Quick.fuller(PG.activities,c,plan.minutes).map(t=>esc(advice(t))+apply(t)):[];
   if(plan.minutes<c.minutes&&!more.length)more.push(`Use the spare ${c.minutes-plan.minutes} minutes to settle in and let people share a favourite moment.`);
-  const fills=`<p>Fills ${plan.minutes} of your ${c.minutes} minutes, plus a few minutes to set up.</p>${more.length?`<p>To fill more time:</p><ul class="loosen">${more.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}`;
-  const run=`run.html?parts=${plan.parts.map(a=>encodeURIComponent(a.id)).join(',')}&people=${c.people}`;
-  out.innerHTML=`<section class="box" aria-labelledby="chosen"><h2 id="chosen" tabindex="-1">${esc(plan.parts.map(a=>a.title).join(', then '))}</h2>${fills}<p class="meta">${c.people} ${c.people===1?'person':'people'} · ${esc(supplyText([...new Set(plan.parts.flatMap(a=>a.supplies))]))}</p><p class="suits">${esc(suits(plan))}</p>${chips({ages:plan.ages,places:c.place?[c.place]:plan.places})}<ol>${plan.parts.map(a=>`<li><strong>${esc(a.title)}</strong> · ${a.minutes} min. ${esc(a.summary)}</li>`).join('')}</ol>${only?'<p>This is the only choice that fits. Loosen something to see others.</p>':''}<div class="actions"><a class="button" href="${run}">Start</a><button type="button" id="again">Try another</button></div></section>`;
+  const fills=`<p>Fills ${plan.minutes} of your ${c.minutes} minutes, plus a few minutes to set up.</p>${more.length?`<p>To fill more time:</p><ul class="loosen">${more.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}`;
+  const run=`run.html?parts=${plan.parts.map(a=>encodeURIComponent(a.id)).join(',')}&people=${Math.max(crowd,c.people)}`;
+  const groups=Math.ceil(crowd/c.people);
+  const split=crowd>c.people?`<p><strong>Your ${crowd} people:</strong> split into ${groups} groups of up to ${c.people}. Every group does this plan at the same time.</p>`:'';
+  out.innerHTML=`<section class="box" aria-labelledby="chosen"><h2 id="chosen" tabindex="-1">${esc(plan.parts.map(a=>a.title).join(', then '))}</h2>${split}${fills}<p class="meta">${split?'Groups of ':''}${c.people} ${c.people===1?'person':'people'} · ${esc(supplyText([...new Set(plan.parts.flatMap(a=>a.supplies))]))}</p><p class="suits">${esc(suits(plan))}</p>${chips({ages:plan.ages,places:c.place?[c.place]:plan.places})}<ol>${plan.parts.map(a=>`<li><strong><a href="activity.html?id=${esc(a.id)}${esc(P.carry(c))}">${esc(a.title)}</a></strong> · ${a.minutes} min. ${esc(a.summary)}</li>`).join('')}</ol>${only?'<p>This is the only choice that fits. Loosen something to see others.</p>':''}<div class="actions"><a class="button" href="${run}">Start</a><button type="button" id="again">Try another</button></div></section>`;
   $('again').addEventListener('click',()=>show());
  }
+ for(const b of out.querySelectorAll('[data-set]'))b.addEventListener('click',()=>{
+  // Planning for one smaller group keeps the full head count; any other head count replaces it.
+  if(b.dataset.set==='qPeople'){const now=Number($('qPeople').value),next=Number(b.dataset.value);crowd=next<now?Math.max(crowd,now):0;}
+  $(b.dataset.set).value=b.dataset.value;show();
+ });
  if(restored!==undefined)return;
  const h=out.querySelector('h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}
  out.scrollIntoView({block:'nearest'});
 }
 $('quick').addEventListener('submit',e=>{e.preventDefault();show();});
-$('quick').addEventListener('input',()=>{out.innerHTML='';last='';keep({entries:entries()});});
+$('quick').addEventListener('input',()=>{out.innerHTML='';last='';crowd=0;keep({entries:entries()});});
 const saved=history.state;
 if(saved&&saved.entries){
  const e=saved.entries;
  $('qPeople').value=e.people;$('qMinutes').value=e.minutes;$('qAge').value=e.age;$('qPlace').value=e.place;
  for(const i of boxes())i.checked=e.supplies.includes(i.value);
- last=saved.last||'';
+ last=saved.last||'';crowd=saved.crowd||0;
  if(saved.plan!==undefined)show(saved.plan);
 }
 })();

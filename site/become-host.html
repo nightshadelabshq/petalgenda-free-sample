@@ -53,7 +53,9 @@ function sync(){
  for(const i of form.querySelectorAll('[data-group=act]'))i.disabled=!i.checked&&n>=8;
  found();
 }
-form.addEventListener('input',e=>{if(e.target.id==='hActsFind')return;sync();$('preview').innerHTML='';$('error').textContent='';});
+// What was typed lives in history.state, so Back from an activity brings it back. Nothing is stored.
+const keep=previewed=>{try{history.replaceState({previewed,fields:Object.fromEntries(['hName','hArea','hAbout'].map(i=>[i,$(i).value])),ticks:Object.fromEntries(['age','place','act'].map(g=>[g,H.checked(form,g)]))},'')}catch(e){}};
+form.addEventListener('input',e=>{if(e.target.id==='hActsFind')return;sync();$('preview').innerHTML='';$('error').textContent='';keep(false);});
 form.addEventListener('submit',e=>{e.preventDefault();sync();
  const h={id:'preview',name:$('hName').value.trim(),area:$('hArea').value,ages:H.checked(form,'age'),places:H.checked(form,'place'),activities:H.checked(form,'act'),about:$('hAbout').value.trim()};
  const allows=p=>find(PG.places,p).ages;
@@ -64,9 +66,19 @@ form.addEventListener('submit',e=>{e.preventDefault();sync();
  else if(!h.activities.length)bad='Choose at least one activity.';else if(!h.about)bad='Add a short description.';
  $('error').textContent=bad;
  $('preview').innerHTML=bad?'':`<section class="box" aria-label="Preview of your host profile">${H.profile(h,{preview:true})}</section>`;
- if(!bad)$('preview').scrollIntoView({block:'start'});
+ if(bad){const at=!h.name?$('hName'):!h.area?$('hArea'):!h.ages.length?form.querySelector('[data-group=age]:not(:disabled)'):!h.places.length?form.querySelector('[data-group=place]:not(:disabled)'):!h.activities.length?$('hActsFind'):!h.about?$('hAbout'):null;if(at)at.focus();return;}
+ keep(true);
+ if(!restoring)$('preview').scrollIntoView({block:'start'});
 });
 sync();
+let restoring=false;
+const saved=history.state;
+if(saved&&saved.fields){
+ for(const [i,v] of Object.entries(saved.fields))$(i).value=v;
+ for(const [g,list] of Object.entries(saved.ticks))for(const i of form.querySelectorAll(`[data-group=${g}]`))i.checked=list.includes(i.value);
+ sync();
+ if(saved.previewed){restoring=true;form.requestSubmit();restoring=false;}
+}
 </script>
 </body>
 </html>

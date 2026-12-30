@@ -48,7 +48,7 @@ function filterList(opts){
   const shown=items.filter(x=>match(x,f));
   const first=opts.page?shown.slice(0,limit):shown;
   if(more){more.hidden=shown.length<=first.length;more.textContent=`Show ${Math.min(opts.page,shown.length-first.length)} more (${first.length} of ${shown.length} shown)`;}
-  target.innerHTML=shown.length?first.map(x=>card(x,f)).join(''):'<li class="empty">Nothing matches yet. Clear a filter to see more.</li>';
+  target.innerHTML=shown.length?first.map(x=>card(x,f)).join(''):`<li class="empty">${together(f)?'Nothing matches yet. Clear a filter to see more.':esc(mismatch(f))+' Change the age group or the kind of place.'}</li>`;
   count.textContent=`${shown.length} ${shown.length===1?noun:(opts.plural||noun+'s')}`;
   const q=new URLSearchParams([...Object.entries(f).filter(([,v])=>v),...Object.entries(opts.keep?opts.keep(f):{})]);
   const kept=opts.page?{...state(),shown:{...state().shown,[target.id]:limit}}:history.state;
@@ -62,8 +62,11 @@ function filterList(opts){
 }
 // An age and a place chosen together must also go together (no adults-only filter at a school).
 const together=f=>!f.age||!f.place||find(PG.places,f.place).ages.includes(f.age);
+const mismatch=f=>`${placeName(f.place)} covers ${find(PG.places,f.place).ages.map(ageName).join(', ')} only, so nothing there is for ${ageName(f.age)}.`;
+// Free activities narrowed to an item's age or place, when it has only one.
+const freeLink=x=>{const q=carry({age:x.ages.length===1?x.ages[0]:'',place:x.places.length===1?x.places[0]:''});return `activities.html${q?'?'+q.slice(1):''}`};
 const agePlace=(x,f)=>together(f)&&(!f.age||x.ages.includes(f.age))&&(!f.place||x.places.includes(f.place));
-window.P={PG,esc,find,name,ageName,placeName,chips,param,options,activity,hostsFor,hostLink,carry,supplyText,activityCard,filterList,agePlace};
+window.P={PG,esc,find,name,ageName,placeName,chips,param,options,activity,hostsFor,hostLink,carry,supplyText,activityCard,filterList,agePlace,together,mismatch,freeLink};
 })();
 // On phones the menu scrolls sideways; bring the current page into view.
 (function(){const m=document.querySelector('.pg-menu'),a=m&&m.querySelector('[aria-current]');if(a&&m.scrollWidth>m.clientWidth)m.scrollLeft=Math.max(0,a.offsetLeft-m.offsetLeft-20);})();

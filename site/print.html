@@ -5,7 +5,8 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="Printable pages for free Petalgenda kits.">
 <title>Printable pages | Petalgenda</title>
-<link rel="stylesheet" href="shop.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="packs.css">
+<link rel="stylesheet" href="shop.css"><link rel="stylesheet" href="theme.css">
+<style>.from{display:none}@media print{.from{display:block;font-size:.8rem}}</style><link rel="stylesheet" href="packs.css">
 </head>
 <body class="new">
 <a class="skip" href="#main">Skip to content</a>
@@ -32,7 +33,7 @@ else{
  hero.querySelector('h1').textContent=k.title;hero.querySelector('h1+p').textContent=k.summary;
  hero.classList.add('no-print');
  box.innerHTML=`<div class="no-print">${chips(k)}<p class="actions"><button type="button" id="print">Print</button><a class="ghost" href="kit.html?id=${encodeURIComponent(k.id)}">Back to the kit</a><a class="ghost" href="${esc(P.hostLink(k))}">Get a host</a></p></div>
- ${k.sheets.map(s=>`<section class="sheet"><h2>${esc(s.heading)}</h2><p>${esc(s.note)}</p>${body(s)}</section>`).join('')}`;
+ ${k.sheets.map(s=>`<section class="sheet"><h2>${esc(s.heading)}</h2><p>${esc(s.note)}</p>${body(s)}<p class="from">${esc(k.title)} · Petalgenda</p></section>`).join('')}`;
  document.getElementById('print').addEventListener('click',()=>window.print());
 }
 </script>

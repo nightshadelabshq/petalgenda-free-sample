@@ -44,23 +44,46 @@ function sync(){
  }
  found();
 }
-form.addEventListener('input',e=>{if(e.target.id==='vActsFind')return;sync();$('preview').innerHTML='';$('error').textContent='';});
+// What was typed lives in history.state, so Back from an activity or host brings it back. Nothing is stored.
+const keep=previewed=>{try{history.replaceState({previewed,fields:Object.fromEntries(['vName','vType','vSize','vNotes'].map(i=>[i,$(i).value])),ages:H.checked(form,'age'),acts:H.checked(form,'act')},'')}catch(e){}};
+// A few activities that suit the place, its ages and, where possible, the whole group at once.
+function suitable(type,ages,size){
+ const fit=PG.activities.filter(a=>a.places.includes(type)&&a.ages.some(x=>ages.includes(x))).sort((a,b)=>(b.max>=size)-(a.max>=size)||a.title.localeCompare(b.title));
+ const some=[...new Map([...fit].reverse().map(a=>[a.kind,a])).values()].reverse().sort((a,b)=>(b.max>=size)-(a.max>=size)).slice(0,3);
+ const f={place:type,age:ages.length===1?ages[0]:''},q=esc(P.carry(f).slice(1));
+ const big=some.some(a=>a.max<size)?` Where the group of ${size} is more than an activity takes, split into smaller groups.`:'';
+ return `<h2>Activities that suit this venue</h2><p>A few different kinds to start with. Run one yourself or get a host.${big}</p><ul class="cards" id="suits">${some.map(a=>P.activityCard(a,f)).join('')}</ul><p class="actions"><a class="ghost" href="activities.html?${q}">See all activities for ${esc(placeName(type))}</a><a class="ghost" href="place.html?${q}">Events, packs and kits for ${esc(placeName(type))}</a></p>`;
+}
+form.addEventListener('input',e=>{if(e.target.id==='vActsFind')return;sync();$('preview').innerHTML='';$('error').textContent='';keep(false);});
 form.addEventListener('submit',e=>{e.preventDefault();sync();
  const name=$('vName').value.trim(),type=$('vType').value,ages=H.checked(form,'age'),acts=H.checked(form,'act'),size=Number($('vSize').value),notes=$('vNotes').value.trim();
  let bad='';
  if(!name)bad='Add a made-up venue name.';else if(!type)bad='Choose a venue type.';else if(!ages.length)bad='Choose at least one age group.';
  else if(!Number.isInteger(size)||size<1||size>500)bad='Enter a group size from 1 to 500.';
  $('error').textContent=bad;
- if(bad){$('preview').innerHTML='';return;}
+ if(bad){$('preview').innerHTML='';const at=!name?$('vName'):!type?$('vType'):!ages.length?form.querySelector('[data-group=age]:not(:disabled)'):$('vSize');at.focus();return;}
+ keep(true);
  const overlap=h=>h.activities.filter(id=>acts.includes(id)).length;
  const match=PG.hosts.filter(h=>h.places.includes(type)&&h.ages.some(a=>ages.includes(a))).sort((a,b)=>overlap(b)-overlap(a));
  $('preview').innerHTML=`<section class="box profile" aria-labelledby="vp"><p class="sample-label">Preview only: not saved, sent or listed</p><h2 id="vp">${esc(name)}</h2><p class="meta">${esc(placeName(type))} · group of ${size}</p>${chips({ages,places:[type]})}
  <h3>Activities wanted</h3>${acts.length?`<ul>${acts.map(id=>`<li><a href="activity.html?id=${esc(id)}">${esc(activity(id).title)}</a></li>`).join('')}</ul>`:'<p>No specific activities chosen.</p>'}
- ${notes?`<h3>Notes</h3><p class="about">${esc(notes)}</p>`:''}</section>
- <h2>Matching sample hosts</h2><p>${match.length} fictional sample host${match.length===1?' serves':'s serve'} this kind of place and these ages${acts.length?', closest activity match first':''}.</p><ul class="cards">${match.map(h=>H.card(h,acts,type)).join('')||'<li class="empty">No sample host matches yet.</li>'}</ul>`;
- $('preview').scrollIntoView({block:'start'});
+ ${notes?`<h3>Notes</h3><p class="about">${esc(notes)}</p>`:''}<p><a href="#matches" id="toHosts">See ${match.length} matching sample host${match.length===1?'':'s'}</a></p></section>
+ ${suitable(type,ages,size)}
+ <h2 id="matches" tabindex="-1">Matching sample hosts</h2><p>${match.length} fictional sample host${match.length===1?' serves':'s serve'} this kind of place and these ages${acts.length?', closest activity match first':''}.</p><ul class="cards">${match.map(h=>H.card(h,acts,type)).join('')||'<li class="empty">No sample host matches yet.</li>'}</ul>`;
+ // Jump without adding a history entry.
+ $('toHosts').addEventListener('click',e=>{e.preventDefault();$('matches').focus({preventScroll:true});$('matches').scrollIntoView();});
+ if(!restoring)$('preview').scrollIntoView({block:'start'});
 });
 sync();
+let restoring=false;
+const saved=history.state;
+if(saved&&saved.fields){
+ for(const [i,v] of Object.entries(saved.fields))$(i).value=v;
+ for(const i of form.querySelectorAll('[data-group=age]'))i.checked=saved.ages.includes(i.value);
+ for(const i of form.querySelectorAll('[data-group=act]'))i.checked=saved.acts.includes(i.value);
+ sync();
+ if(saved.previewed){restoring=true;form.requestSubmit();restoring=false;}
+}
 </script>
 </body>
 </html>

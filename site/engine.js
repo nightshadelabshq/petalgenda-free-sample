@@ -45,6 +45,11 @@ function groupHint(){
   :people<least?`This is written for at least ${least}, so gather a few more if you can.`:'Keep everyone together as one group.';
  return `<p class="group"><strong>Group:</strong> ${people} ${people===1?'person':'people'}. ${hint}</p>`;
 }
+// With no head count given, say what size of group this is written for.
+function sizeNote(){
+ if(!Number.isFinite(most))return '';
+ return `<p class="group"><strong>Group size:</strong> ${least<=most?`written for ${least} to ${most} people. With more, split into groups of up to ${most}.`:`split into groups of up to ${most} people.`}</p>`;
+}
 const cueHtml=c=>{const m=/\b(Answers?\b[^.:]{0,20}:|(?:Read|Hold) the answers:|Play in order:|Reveal in order:|Secret rule\b)/.exec(c);return m?`${esc(c.slice(0,m.index))}<details class="answer"><summary>Show answer</summary>${esc(c.slice(m.index))}</details>`:esc(c);};
 let run=0,lost=false,restarting=false,at=0,teams=[{name:'Team 1',score:0},{name:'Team 2',score:0}],MAX_TEAMS=8,asked=false,left=0,ends=0,ticking=null,drawn=null;
 // Kept in memory only, so going back does not reset a step's timer or the setup ticks.
@@ -84,6 +89,16 @@ function prep(){
  const extra=event.parts.filter(a=>a.setup&&!event.setup.includes(a.setup));
  return extra.length?`<section class="box"><h3>Prepare each part before you start</h3><ul>${extra.map(a=>`<li><strong>${esc(a.title)}:</strong> ${esc(a.setup)}</li>`).join('')}</ul></section>`:'';
 }
+// On the website the finish leads back to where this came from, and on to a host. Screen editions have neither.
+function onward(){
+ const more=stage.querySelector('a[href="activities.html"]');
+ if(!more||!P.hostLink)return;
+ const next={'box.html':'Pick another box','team.html':'Pick another team event','party.html':'Pick another party kit','quick.html':'Plan something else'}[page];
+ if(next){more.href=page;more.textContent=next;}
+ const ev=param('event')&&find(PG.events,param('event'));
+ const href=ev?`${P.hostLink(ev)}&for=${encodeURIComponent(ev.id)}`:!param('parts')&&`hosts.html?activity=${encodeURIComponent(event.parts[0].id)}`;
+ if(href)more.insertAdjacentHTML('beforebegin',`<a class="ghost" href="${esc(href)}">Get a host next time</a>`);
+}
 function draw(focus){
  stopClock();asked=false;
  if(screens[at].type==='intro')grant(screens[at]);
@@ -91,7 +106,7 @@ function draw(focus){
  drawn=at;
  const x=screens[at];let h='';
  if(x.type==='setup'){
-  h=`<h2 tabindex="-1">Get ready</h2><p>About ${total} minutes of activity, plus a few minutes to settle and finish. Tick each line when it is done. You do not need to have hosted before.</p><p><strong>Supplies:</strong> ${esc(supplyText(event.supplies))}</p>${groupHint()}<form class="form" onsubmit="return false"><fieldset><legend>Setup</legend>${['Find a space where everyone can hear you and sit or stand comfortably.',...new Set(event.setup),'Turn this screen so you can read it. If the group can see it, the large text is for them.'].map((t,i)=>`<label class="check"><input type="checkbox" data-tick="${i}"${ticked.has(i)?' checked':''}> <span>${esc(t)}</span></label>`).join('')}</fieldset></form>${prep()}${tips()}<details><summary>Safety notes</summary><ul>${event.parts.map(a=>`<li>${esc(a.safety)}</li>`).join('')}</ul></details>${nav(false,'We are ready')}`;
+  h=`<h2 tabindex="-1">Get ready</h2><p>About ${total} minutes of activity, plus a few minutes to settle and finish. Tick each line when it is done. You do not need to have hosted before.</p><p><strong>Supplies:</strong> ${esc(supplyText(event.supplies))}</p>${groupHint()||sizeNote()}<form class="form" onsubmit="return false"><fieldset><legend>Setup</legend>${['Find a space where everyone can hear you and sit or stand comfortably.',...new Set(event.setup),'Turn this screen so you can read it. If the group can see it, the large text is for them.'].map((t,i)=>`<label class="check"><input type="checkbox" data-tick="${i}"${ticked.has(i)?' checked':''}> <span>${esc(t)}</span></label>`).join('')}</fieldset></form>${prep()}${tips()}<details><summary>Safety notes</summary><ul>${event.parts.map(a=>`<li>${esc(a.safety)}</li>`).join('')}</ul></details>${nav(false,'We are ready')}`;
  }else if(x.type==='welcome'){
   h=`<p class="eyebrow">Say this</p><h2 tabindex="-1" class="prompt">${esc(event.welcome||`Welcome, everyone. For the next ${total} minutes we are doing something together. Joining in can mean speaking, pointing, listening or passing.`)}</h2><p class="cue"><strong>Host cue:</strong> Smile, go slowly, and wait until people are looking before you press Next.</p>${nav(true,'Next')}`;
  }else if(x.type==='intro'){
@@ -105,6 +120,7 @@ function draw(focus){
   h=`<p class="eyebrow">Finish</p><h2 tabindex="-1" class="prompt">${esc(event.goodbye||'That is our finish. Thank you for joining in. Tell the person next to you one moment you liked.')}</h2><p id="result"><strong>${esc(result)}</strong></p>${scored&&lost&&top!==bonus()?'<p class="quiet">Points from before this screen was reopened are not included.</p>':''}${scored&&!(lost&&top===bonus())?`<ul>${teams.map((t,i)=>`<li>${esc(names[i])}: ${t.score}</li>`).join('')}</ul>`:''}<p class="cue"><strong>Host cue:</strong> Thank people, put chairs and supplies back, and check nothing was left on the floor.</p><div class="actions"><button type="button" data-act="back">Back</button><button type="button" data-act="restart">Run it again</button><a class="button" href="activities.html">Pick another activity</a></div>`;
  }
  stage.innerHTML=`<p class="progress"><progress max="${screens.length-1}" value="${at}" aria-label="Progress through the event"></progress></p>${h}`;
+ if(x.type==='finish')onward();
  if(focus){const t=stage.querySelector('h2');t.focus({preventScroll:true});stage.scrollIntoView();}
 }
 stage.addEventListener('click',e=>{

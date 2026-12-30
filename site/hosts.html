@@ -32,15 +32,22 @@ $('fActivity').innerHTML=options(PG.activities.map(a=>({id:a.id,name:a.title})).
 $('fAge').innerHTML=options(PG.ages,'All ages');
 $('fPlace').innerHTML=options(PG.places,'Any place');
 $('fArea').innerHTML=options(H.areas,'Any area');
-// An item made for several ages links here with ?ages=a,b and shows hosts serving any of them.
-let anyAge=(P.param('ages')||'').split(',').filter(a=>PG.ages.some(g=>g.id===a));
+// An item made for several ages or places links here with ?ages=a,b and ?places=x,y and shows hosts serving any of them.
+const listed=(key,all)=>(P.param(key)||'').split(',').filter(a=>all.some(g=>g.id===a));
+let anyAge=listed('ages',PG.ages),anyPlace=listed('places',PG.places);
 const note=document.createElement('p');note.className='quiet';$('list').before(note);
-function noteAges(){note.hidden=!anyAge.length;note.textContent=anyAge.length?`Showing hosts who serve ${anyAge.map(P.ageName).join(' or ')}. Choose an age group or clear the filters to change this.`:'';}
-$('fAge').addEventListener('change',()=>{anyAge=[];noteAges();});
-$('clearFilters').addEventListener('click',()=>{anyAge=[];noteAges();});
-noteAges();
-filterList({keep:f=>anyAge.length?{ages:anyAge.join(',')}:{},controls:{activity:'fActivity',age:'fAge',place:'fPlace',area:'fArea'},items:PG.hosts,
- match:(h,f)=>agePlace(h,f)&&(!anyAge.length||h.ages.some(a=>anyAge.includes(a)))&&(!f.activity||h.activities.includes(f.activity))&&(!f.area||h.area===f.area),
+function noteAny(){
+ const bits=[anyAge.length?anyAge.map(P.ageName).join(' or '):'',anyPlace.length?'in '+anyPlace.map(P.placeName).join(' or '):''].filter(Boolean);
+ note.hidden=!bits.length;note.textContent=bits.length?`Showing hosts who serve ${bits.join(', ')}. Choose a filter or clear the filters to change this.`:'';
+}
+$('fAge').addEventListener('change',()=>{anyAge=[];noteAny();});
+$('fPlace').addEventListener('change',()=>{anyPlace=[];noteAny();});
+$('clearFilters').addEventListener('click',()=>{anyAge=[];anyPlace=[];noteAny();});
+noteAny();
+// With an activity chosen, the age and place must also be ones that activity suits.
+const suits=(x,f)=>agePlace(x,f)&&(!anyAge.length||x.ages.some(a=>anyAge.includes(a)))&&(!anyPlace.length||x.places.some(p=>anyPlace.includes(p)));
+filterList({keep:()=>({...(anyAge.length?{ages:anyAge.join(',')}:{}),...(anyPlace.length?{places:anyPlace.join(',')}:{})}),controls:{activity:'fActivity',age:'fAge',place:'fPlace',area:'fArea'},items:PG.hosts,
+ match:(h,f)=>suits(h,f)&&(!f.activity||(h.activities.includes(f.activity)&&suits(P.activity(f.activity)||h,f)))&&(!f.area||h.area===f.area),
  card:H.card,target:$('list'),count:$('count'),noun:'sample host'});
 </script>
 </body>

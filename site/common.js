@@ -13,8 +13,9 @@ const param=k=>new URLSearchParams(location.search).get(k);
 const options=(list,label,value)=>`<option value="">${esc(label)}</option>`+list.map(x=>`<option value="${esc(x.id)}"${x.id===value?' selected':''}>${esc(x.range?`${x.name} ${x.range}`:x.name)}</option>`).join('');
 const activity=id=>find(PG.activities,id);
 const hostsFor=id=>PG.hosts.filter(h=>h.activities.includes(id));
-// Link to the hosts who suit an item: its first place, and any of its ages.
-const hostLink=x=>`hosts.html?place=${encodeURIComponent(x.places[0])}&${x.ages.length===1?'age='+x.ages[0]:'ages='+x.ages.join(',')}`;
+// Link to the hosts who suit an item: any of its places, and any of its ages.
+const many=(k,list)=>list.length===1?`${k}=${encodeURIComponent(list[0])}`:`${k}s=${list.map(encodeURIComponent).join(',')}`;
+const hostLink=x=>`hosts.html?${many('place',x.places)}&${many('age',x.ages)}`;
 const supplyText=ids=>ids.length?ids.map(s=>name(PG.supplies,s)).join(', '):'No supplies needed';
 function activityCard(a){
  return `<li class="card" data-id="${esc(a.id)}"><h3><a href="activity.html?id=${esc(a.id)}">${esc(a.title)}</a></h3><p>${esc(a.summary)}</p><p class="meta">${a.minutes} min · ${a.min}–${a.max} people · ${esc(name(PG.kinds,a.kind))} · ${esc(supplyText(a.supplies))}</p>${chips(a)}<div class="actions"><a class="ghost" href="activity.html?id=${esc(a.id)}">See it</a><a class="ghost" href="hosts.html?activity=${esc(a.id)}">Get a host</a></div></li>`;

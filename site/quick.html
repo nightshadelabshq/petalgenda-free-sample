@@ -42,24 +42,45 @@ function advice(t){
  if(t.what==='age')return 'Set age group to Any age.';
  return 'Set kind of place to Any place.';
 }
-function show(){
+// The entries and plan live in history.state, so Back from the run brings them back. Nothing is stored.
+const keep=state=>{try{history.replaceState(state,'')}catch(e){}};
+const boxes=()=>[...document.querySelectorAll('#qSupplies input')];
+const entries=()=>({people:$('qPeople').value,minutes:$('qMinutes').value,age:$('qAge').value,place:$('qPlace').value,supplies:boxes().filter(i=>i.checked).map(i=>i.value)});
+function suits(plan){
+ const who=plan.ages.map(P.ageName).join(', ');
+ return `Who this plan suits: ${who}.${plan.ages.includes('adults')?'':' It is not planned for adults.'}`;
+}
+function show(restored){
  const c=read();
  if(!Number.isInteger(c.people)||c.people<1){out.innerHTML='<p class="empty">Enter the number of people as a whole number, 1 or more.</p>';$('qPeople').focus();return;}
- const plan=Quick.pick(PG.activities,c,Math.random,last);
+ const plan=restored!==undefined?restored:Quick.pick(PG.activities,c,Math.random,last);
+ keep({entries:entries(),plan,last});
  if(!plan){
   const tips=Quick.loosen(PG.activities,c).map(advice);
   out.innerHTML=`<div class="empty"><h2>Nothing fits all of that</h2>${tips.length?`<p>Try one of these:</p><ul>${tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:`<p>Change two things at once: ${c.people<Math.min(...PG.activities.map(a=>a.min))?'gather more people, ':''}allow more time, tick more supplies, or clear the age and place.</p>`}</div>`;
  }else{
-  const only=plan.key===last;last=plan.key;
+  const only=restored===undefined&&plan.key===last;last=plan.key;
+  keep({entries:entries(),plan,last});
+  const more=plan.minutes<c.minutes?Quick.fuller(PG.activities,c,plan.minutes).map(advice):[];
+  const fills=`<p>Fills ${plan.minutes} of your ${c.minutes} minutes, plus a few minutes to set up.</p>${more.length?`<p>To fill more time:</p><ul class="loosen">${more.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}`;
   const run=`run.html?parts=${plan.parts.map(a=>encodeURIComponent(a.id)).join(',')}&people=${c.people}`;
-  out.innerHTML=`<section class="box" aria-labelledby="chosen"><h2 id="chosen" tabindex="-1">${esc(plan.parts.map(a=>a.title).join(', then '))}</h2><p class="meta">${plan.minutes} minutes · ${c.people} ${c.people===1?'person':'people'} · ${esc(supplyText([...new Set(plan.parts.flatMap(a=>a.supplies))]))}</p>${chips({ages:plan.ages,places:c.place?[c.place]:plan.places})}<ol>${plan.parts.map(a=>`<li><strong>${esc(a.title)}</strong> · ${a.minutes} min. ${esc(a.summary)}</li>`).join('')}</ol>${only?'<p>This is the only choice that fits. Loosen something to see others.</p>':''}<div class="actions"><a class="button" href="${run}">Start</a><button type="button" id="again">Try another</button></div></section>`;
-  $('again').addEventListener('click',show);
+  out.innerHTML=`<section class="box" aria-labelledby="chosen"><h2 id="chosen" tabindex="-1">${esc(plan.parts.map(a=>a.title).join(', then '))}</h2>${fills}<p class="meta">${c.people} ${c.people===1?'person':'people'} · ${esc(supplyText([...new Set(plan.parts.flatMap(a=>a.supplies))]))}</p><p class="suits">${esc(suits(plan))}</p>${chips({ages:plan.ages,places:c.place?[c.place]:plan.places})}<ol>${plan.parts.map(a=>`<li><strong>${esc(a.title)}</strong> · ${a.minutes} min. ${esc(a.summary)}</li>`).join('')}</ol>${only?'<p>This is the only choice that fits. Loosen something to see others.</p>':''}<div class="actions"><a class="button" href="${run}">Start</a><button type="button" id="again">Try another</button></div></section>`;
+  $('again').addEventListener('click',()=>show());
  }
+ if(restored!==undefined)return;
  const h=out.querySelector('h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}
  out.scrollIntoView({block:'nearest'});
 }
 $('quick').addEventListener('submit',e=>{e.preventDefault();show();});
-$('quick').addEventListener('input',()=>{out.innerHTML='';last='';});
+$('quick').addEventListener('input',()=>{out.innerHTML='';last='';keep({entries:entries()});});
+const saved=history.state;
+if(saved&&saved.entries){
+ const e=saved.entries;
+ $('qPeople').value=e.people;$('qMinutes').value=e.minutes;$('qAge').value=e.age;$('qPlace').value=e.place;
+ for(const i of boxes())i.checked=e.supplies.includes(i.value);
+ last=saved.last||'';
+ if(saved.plan!==undefined)show(saved.plan);
+}
 })();
 </script>
 </body>

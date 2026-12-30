@@ -30,8 +30,18 @@ screens.push({type:'finish'});
 const scored=event.parts.some(a=>a.scored);
 const total=event.parts.reduce((n,a)=>n+a.minutes,0);
 // Cues often hold the answer; keep it folded away in case the group can see the screen.
+// Group size from the address, with how to split it if a part takes fewer.
+const people=Math.floor(Number(param('people')))||0;
+const most=Math.min(...event.parts.map(a=>a.max)),least=Math.max(...event.parts.map(a=>a.min));
+function groupHint(){
+ if(people<1)return '';
+ const groups=Math.ceil(people/most);
+ const hint=people>most?`Split into ${groups} groups of no more than ${Math.ceil(people/groups)}; each group takes up to ${most}.`
+  :people<least?`This is written for at least ${least}, so gather a few more if you can.`:'Keep everyone together as one group.';
+ return `<p class="group"><strong>Group:</strong> ${people} ${people===1?'person':'people'}. ${hint}</p>`;
+}
 const cueHtml=c=>{const m=/Answers?:/.exec(c);return m?`${esc(c.slice(0,m.index))}<details class="answer"><summary>Show answer</summary>${esc(c.slice(m.index))}</details>`:esc(c);};
-let run=0,at=0,teams=[{name:'Team 1',score:0},{name:'Team 2',score:0}],left=0,ends=0,ticking=null,drawn=null;
+let run=0,restarting=false,at=0,teams=[{name:'Team 1',score:0},{name:'Team 2',score:0}],left=0,ends=0,ticking=null,drawn=null;
 // Kept in memory only, so going back does not reset a step's timer or the setup ticks.
 const clocks=new Map(),ticked=new Set();
 
@@ -65,7 +75,7 @@ function draw(focus){
  drawn=at;
  const x=screens[at];let h='';
  if(x.type==='setup'){
-  h=`<h2 tabindex="-1">Get ready</h2><p>About ${total} minutes of activity, plus a few minutes to settle and finish. Tick each line when it is done. You do not need to have hosted before.</p><p><strong>Supplies:</strong> ${esc(supplyText(event.supplies))}</p><form class="form" onsubmit="return false"><fieldset><legend>Setup</legend>${['Find a space where everyone can hear you and sit or stand comfortably.',...new Set(event.setup),'Turn this screen so you can read it. If the group can see it, the large text is for them.'].map((t,i)=>`<label class="check"><input type="checkbox" data-tick="${i}"${ticked.has(i)?' checked':''}> <span>${esc(t)}</span></label>`).join('')}</fieldset></form><details><summary>Safety notes</summary><ul>${event.parts.map(a=>`<li>${esc(a.safety)}</li>`).join('')}</ul></details>${nav(false,'We are ready')}`;
+  h=`<h2 tabindex="-1">Get ready</h2><p>About ${total} minutes of activity, plus a few minutes to settle and finish. Tick each line when it is done. You do not need to have hosted before.</p><p><strong>Supplies:</strong> ${esc(supplyText(event.supplies))}</p>${groupHint()}<form class="form" onsubmit="return false"><fieldset><legend>Setup</legend>${['Find a space where everyone can hear you and sit or stand comfortably.',...new Set(event.setup),'Turn this screen so you can read it. If the group can see it, the large text is for them.'].map((t,i)=>`<label class="check"><input type="checkbox" data-tick="${i}"${ticked.has(i)?' checked':''}> <span>${esc(t)}</span></label>`).join('')}</fieldset></form><details><summary>Safety notes</summary><ul>${event.parts.map(a=>`<li>${esc(a.safety)}</li>`).join('')}</ul></details>${nav(false,'We are ready')}`;
  }else if(x.type==='welcome'){
   h=`<p class="eyebrow">Say this</p><h2 tabindex="-1" class="prompt">${esc(event.welcome||`Welcome, everyone. For the next ${total} minutes we are doing something together. Joining in can mean speaking, pointing, listening or passing.`)}</h2><p class="cue"><strong>Host cue:</strong> Smile, go slowly, and wait until people are looking before you press Next.</p>${nav(true,'Next')}`;
  }else if(x.type==='intro'){
@@ -92,7 +102,8 @@ stage.addEventListener('click',e=>{
  }
  if(act==='next'){at=Math.min(screens.length-1,at+1);remember();draw(true);}
  else if(act==='back'){at=Math.max(0,at-1);draw(true);history.back();}
- else if(act==='restart'){run++;at=0;drawn=null;clocks.clear();ticked.clear();teams.forEach(t=>t.score=0);remember();draw(true);}
+ // Rewind to the first screen's history entry, so one Back then leaves the runner.
+ else if(act==='restart'){if(restarting)return;if(at>0){restarting=true;history.go(-at);}else restart();}
  else if(act==='toggle'){ticking?stopClock():startClock();clockButton();}
  else if(act==='more'){const run=!!ticking;stopClock();left+=60;showTime(left);say('');if(run)startClock();clockButton();}
  else if(act==='addteam'||act==='removeteam'){
@@ -105,7 +116,12 @@ stage.addEventListener('click',e=>{
 stage.addEventListener('change',e=>{const i=e.target.dataset.tick;if(i!==undefined)e.target.checked?ticked.add(+i):ticked.delete(+i);});
 // The browser's Back and Forward move between screens of the event instead of leaving it.
 function remember(){try{history.pushState({at,run},'')}catch(e){}}
-addEventListener('popstate',e=>{const s=e.state,n=s&&s.run===run?s.at:null;if(Number.isInteger(n)&&n!==at&&screens[n]){at=n;draw(true);}});
+function restart(){
+ restarting=false;run++;at=0;drawn=null;clocks.clear();ticked.clear();teams.forEach(t=>t.score=0);
+ try{history.replaceState({at,run},'')}catch(e){}
+ draw(true);
+}
+addEventListener('popstate',e=>{if(restarting){restart();return;}const s=e.state,n=s&&s.run===run?s.at:null;if(Number.isInteger(n)&&n!==at&&screens[n]){at=n;draw(true);}});
 stage.addEventListener('input',e=>{const i=e.target.dataset.name;if(i!==undefined)teams[+i].name=e.target.value||`Team ${+i+1}`;});
 // Leaving in the middle loses the place and the scores, so ask first.
 addEventListener('beforeunload',e=>{if(at>0&&at<screens.length-1){e.preventDefault();e.returnValue='';}});

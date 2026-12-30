@@ -1,7 +1,9 @@
 // Emergency Button matching. Pure: no page, storage or network access, so it can be tested on its own.
 (function(root){
 'use strict';
-const MAX_PARTS=4;
+// Long slots take more parts. The runner accepts up to 8.
+const MAX_PARTS=8;
+const maxParts=minutes=>minutes>30?MAX_PARTS:4;
 const shared=(a,b)=>a.filter(x=>b.includes(x));
 
 // Activities that fit every single-activity constraint.
@@ -24,7 +26,7 @@ function build(pool,c,rng){
  for(let i=list.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[list[i],list[j]]=[list[j],list[i]];}
  const parts=[];let total=0,ages=null,places=null;
  for(const a of list){
-  if(parts.length>=MAX_PARTS)break;
+  if(parts.length>=maxParts(c.minutes))break;
   if(total+a.minutes>c.minutes)continue;
   let g=ages?shared(ages,a.ages):a.ages.slice();
   if(c.age)g=shared(g,[c.age]);
@@ -38,8 +40,10 @@ function build(pool,c,rng){
 
 // criteria: {people, minutes, supplies:[ids on hand], age?, place?, places: taxonomy places}
 // Returns a plan that uses most of the time, or null. `avoid` is the key of the plan to move on from.
+// With no age chosen, plan for adults whenever anything fits them, and prefer the widest mix of ages.
 function pick(activities,criteria,rng=Math.random,avoid=''){
- const pool=eligible(activities,criteria);
+ let pool=eligible(activities,criteria);
+ if(!criteria.age){const grown=pool.filter(a=>a.ages.includes('adults'));if(grown.length)pool=grown;}
  if(!pool.length)return null;
  const plans=new Map();
  for(let n=0;n<60;n++){const p=build(pool,criteria,rng);if(p)plans.set(p.key,p);}
@@ -49,7 +53,37 @@ function pick(activities,criteria,rng=Math.random,avoid=''){
  let good=all.filter(p=>p.minutes>=best*0.8);
  if(good.some(p=>p.key!==avoid))good=good.filter(p=>p.key!==avoid);
  else if(all.some(p=>p.key!==avoid))good=all.filter(p=>p.key!==avoid);
+ if(!criteria.age){const wide=Math.max(...good.map(p=>p.ages.length));good=good.filter(p=>p.ages.length>=wide-1);}
  return good[Math.floor(rng()*good.length)];
+}
+
+// Longest plan found for these criteria, with a repeatable shuffle.
+function fill(activities,c){
+ let n=7;const rng=()=>(n=(n*16807)%2147483647)/2147483647;
+ const p=pick(activities,c,rng);return p?p.minutes:0;
+}
+// When a plan is short: which single change would fill at least 5 more minutes?
+function fuller(activities,c,now){
+ const better=change=>fill(activities,{...c,...change})>=now+5;
+ const out=[];
+ const supplies=[...new Set(activities.flatMap(a=>a.supplies))].filter(s=>!c.supplies.includes(s));
+ const one=supplies.map(s=>[s,fill(activities,{...c,supplies:[...c.supplies,s]})]).filter(x=>x[1]>=now+5).sort((x,y)=>y[1]-x[1])[0];
+ if(one)out.push({what:'supplies',value:[one[0]]});
+ if(c.age&&better({age:''}))out.push({what:'age'});
+ if(c.place&&better({place:''}))out.push({what:'place'});
+ return out;
+}
+
+// Fewest missing supplies that open up a match.
+function needed(activities,c,missing){
+ const works=list=>eligible(activities,{...c,supplies:[...c.supplies,...list]}).length>0;
+ const one=missing.find(s=>works([s]));
+ if(one)return [one];
+ let set=[...missing];
+ if(!works(set))return [];
+ for(const a of missing)for(const b of missing)if(a<b&&works([a,b]))return [a,b];
+ for(const s of missing){const less=set.filter(x=>x!==s);if(works(less))set=less;}
+ return set;
 }
 
 // When nothing fits: which single change would open up a match?
@@ -65,14 +99,13 @@ function loosen(activities,c){
  }
  if(sizes.length)out.push({what:'people',value:sizes.sort((x,y)=>Math.abs(x-c.people)-Math.abs(y-c.people))[0]});
  const supplies=[...new Set(activities.flatMap(a=>a.supplies))].filter(s=>!c.supplies.includes(s));
- const one=supplies.filter(s=>works({supplies:[...c.supplies,s]}));
- if(one.length)out.push({what:'supplies',value:one});
- else if(supplies.length&&works({supplies:[...c.supplies,...supplies]}))out.push({what:'supplies',value:supplies});
+ const need=needed(activities,c,supplies);
+ if(need.length)out.push({what:'supplies',value:need});
  if(c.age&&works({age:''}))out.push({what:'age'});
  if(c.place&&works({place:''}))out.push({what:'place'});
  return out;
 }
 
-const api={eligible,pick,loosen,MAX_PARTS};
+const api={eligible,pick,loosen,fuller,MAX_PARTS};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Quick=api;
 })(this);

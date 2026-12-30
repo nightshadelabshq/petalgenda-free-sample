@@ -26,12 +26,12 @@ function body(s){
  if(s.type==='lines')return `<ul class="print-lines">${li(s.items)}</ul>`;
  return `<ul class="print-${s.type==='grid'?'grid':'cards'}" style="--cols:${Number(s.cols)||2}">${li(s.items)}</ul>`;
 }
-if(!k||!k.free){hero.querySelector('h1').textContent='Not available';box.innerHTML='<p>These printable pages are not available.</p><p><a href="kits.html">Browse all kits</a></p>';}
+if(!k||!k.free){hero.querySelector('.eyebrow').textContent=k?'Printable kit':'Printable pages';hero.querySelector('h1').textContent='Not available';box.innerHTML='<p>These printable pages are not available.</p><p><a href="kits.html">Browse all kits</a></p>';}
 else{
  document.title=k.title+' | Petalgenda';
  hero.querySelector('h1').textContent=k.title;hero.querySelector('h1+p').textContent=k.summary;
  hero.classList.add('no-print');
- box.innerHTML=`<div class="no-print">${chips(k)}<p class="actions"><button type="button" id="print">Print</button><a class="ghost" href="kit.html?id=${encodeURIComponent(k.id)}">Back to the kit</a><a class="ghost" href="hosts.html?place=${encodeURIComponent(k.places[0])}">Get a host</a></p></div>
+ box.innerHTML=`<div class="no-print">${chips(k)}<p class="actions"><button type="button" id="print">Print</button><a class="ghost" href="kit.html?id=${encodeURIComponent(k.id)}">Back to the kit</a><a class="ghost" href="${esc(P.hostLink(k))}">Get a host</a></p></div>
  ${k.sheets.map(s=>`<section class="sheet"><h2>${esc(s.heading)}</h2><p>${esc(s.note)}</p>${body(s)}</section>`).join('')}`;
  document.getElementById('print').addEventListener('click',()=>window.print());
 }

@@ -15,5 +15,7 @@
  .sheet{margin:0;padding:0;border-radius:0;break-after:page;page-break-after:always}
  .sheet:last-child{break-after:auto;page-break-after:auto}
  .sheet li{break-inside:avoid}
+ /* Four rows of boxes and the heading must fit one Letter or A4 page. */
+ .print-grid li{min-height:1.9in}
  .print-cards,.print-grid{grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
 }

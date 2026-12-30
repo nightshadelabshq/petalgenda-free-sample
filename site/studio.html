@@ -1,0 +1,482 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Petalgenda | Activity Studio</title><style>
+:root{--ink:#27182D;--paper:#FFF9F2;--sage:#36594F;--sun:#E6AC4C;--blush:#F4D9DF;--line:#d6c8c8}*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.5 system-ui,sans-serif}main{max-width:72rem;margin:auto;padding:1.25rem}header{background:var(--ink);color:var(--paper)}.brand{max-width:72rem;margin:auto;padding:1.1rem 1.25rem;display:flex;justify-content:space-between;align-items:center;gap:.75rem}.brand strong{font-size:1.3rem}.brand small{color:var(--blush)}.tag{background:var(--sun);color:var(--ink);padding:.25rem .65rem;border-radius:2rem;font-size:.79rem;font-weight:800}.lead{background:var(--blush);padding:clamp(1.2rem,4vw,2.5rem);margin:.5rem 0 1.2rem;border-radius:1rem}.lead h1{font-size:clamp(2rem,6vw,3.6rem);letter-spacing:-.055em;line-height:1.02;margin:.25em 0}.lead p{margin:.5em 0;max-width:52ch}.k{font-size:.77rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--sage)}.panel{border:1px solid var(--line);border-radius:.85rem;padding:clamp(1rem,3vw,1.7rem);background:white;margin-bottom:1.1rem}.panel h2{margin:.15em 0}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem}fieldset{margin:.5rem 0;padding:.75rem;border:1px solid var(--line);border-radius:.55rem}legend{font-weight:750}label{font-weight:650;display:block}select,input,button{font:inherit;color:inherit}select,input[type=time]{background:white;padding:.45rem .55rem;border:1px solid #7d7180;border-radius:.4rem;min-height:44px;width:100%}.controls{display:grid;grid-template-columns:1fr 1fr;gap:.65rem}.check{grid-column:1/-1;min-height:44px;display:flex;gap:.5rem;align-items:center}input[type=checkbox]{width:1.15rem;height:1.15rem;accent-color:var(--sage)}button{border:1px solid var(--sage);border-radius:.45rem;background:var(--sage);color:white;cursor:pointer;min-height:44px;padding:.45rem .75rem;font-weight:700}.minor{background:white;color:var(--sage)}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #9b5221;outline-offset:2px}.actions{display:flex;gap:.5rem;flex-wrap:wrap;margin:.7rem 0}.card{border-left:.38rem solid var(--sun);background:#f9f6f1;padding:.8rem 1.1rem;border-radius:.35rem;margin-top:.85rem}.card h3{font-size:1.4em;margin:.1em 0}.card h4{margin:.65em 0 .14em}.card p,.card ol{margin:.2em 0}.card ol{padding-left:1.3em}.card li+li{margin-top:.35em}.large{font-size:1.22rem}.day{padding:.55rem 0;border-top:1px solid var(--line)}.day h3{font-size:1em;margin:.15em 0}.entry{display:flex;justify-content:space-between;align-items:center;gap:.4rem;min-height:44px}.entry button{padding:.28rem .55rem}.meta,.muted{color:#554756;font-size:.9em}.state{min-height:1.5em;margin:.4em 0;color:var(--sage);font-weight:700}footer{color:#554756;font-size:.85rem}body:not(.print-plan) .paperhead{display:none}
+@media(max-width:760px){.grid{display:block}}@page{size:letter;margin:.5in}@media print{body{background:white;color:black}main{max-width:none;padding:0}.no-print,header,footer{display:none!important}.panel{border:0;padding:0}.grid{display:block}.card{border:0;background:white;padding:0;margin:0}.card.large{font-size:18pt;line-height:1.2}.card li{break-inside:avoid}.card h4{margin:.45em 0 .08em}body:not(.print-plan) #planPanel,body.print-plan #libraryPanel{display:none}.day,.entry{break-inside:avoid}}
+
+:root{--ink:#0B0B0B;--paper:#EFE4D3;--sage:#3F5C42;--sun:#D6B36A;--blush:#A85A7A;--line:#D6B36A;--plum:#7A1F4B}
+@font-face{font-family:Montserrat;src:url('fonts/montserrat-semibold.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:Lora;src:url('fonts/lora.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Lora;src:url('fonts/lora-italic.woff2') format('woff2');font-style:italic;font-weight:400;font-display:swap}
+body{background:var(--ink);color:var(--paper)}header{border-bottom:1px solid var(--sun)}
+.brand{color:var(--sun);gap:.55rem;justify-content:flex-start}.brand strong{font-size:clamp(.82rem,3vw,1.35rem);letter-spacing:.14em}.brand small{color:var(--paper);font-family:Lora,Georgia,serif}.tag{margin-left:auto;white-space:nowrap}
+.brand svg{width:40px;height:43px;flex:none}.brand strong,.tag,.k,h2,h3,h4,label,legend,button{font-family:Montserrat,system-ui,sans-serif;font-weight:600}.lead{background:var(--plum);color:var(--paper);border:1px solid var(--blush);border-radius:.5rem}.lead h1{font-family:Lora,Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-.035em}.lead .k{color:var(--paper)}.lead p:last-child{font-family:Lora,Georgia,serif}
+.panel{background:var(--paper);color:var(--ink);border-radius:.5rem}.panel h2,.card h3{color:var(--plum)}.card{background:var(--paper);border:1px solid var(--sun);border-left:.38rem solid var(--sun);color:var(--ink)}
+button,.minor{background:var(--sun);border-color:var(--sun);color:var(--ink)}.minor{background:transparent;border-color:var(--plum);color:var(--plum)}
+select,input[type=time]{background:var(--paper);border-color:var(--plum)}button:focus-visible,select:focus-visible,input:focus-visible{outline-color:var(--plum)}footer{color:var(--paper)}@media(max-width:425px){.brand small{display:none}}
+@media print{body{background:white;color:var(--ink)}.panel,.card{background:transparent;border:0}.card h3,.panel h2{color:var(--ink)}}
+.brand .approved-logo{display:block;flex:none;width:clamp(132px,34vw,190px);height:auto}
+details>summary{position:relative;list-style:none;padding-right:26px;cursor:pointer}
+details>summary::-webkit-details-marker{display:none}
+details>summary::marker{content:""}
+details>summary::after{content:"";position:absolute;top:.35em;right:4px;width:.47em;height:.47em;border-right:1.5px solid #D6B36A;border-bottom:1.5px solid #D6B36A;transform:rotate(45deg);pointer-events:none}
+details[open]>summary::after{transform:rotate(225deg);top:.55em}
+
+.site-footer{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:23px 0 26px}
+.site-footer .footer-nav{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px 20px;text-align:center}
+.site-footer a{color:#D6B36A;text-decoration:underline;text-underline-offset:3px}
+.site-footer .copyright{font-size:.78rem}
+.grid{grid-template-columns:minmax(17.5rem,.88fr) minmax(0,1.12fr);align-items:start}.panel{min-width:0}.controls{min-width:0}.controls>label{min-width:0}.controls input[type=text]{width:100%;min-width:0;min-height:44px;padding:.45rem .55rem;border:1px solid var(--plum);border-radius:.4rem;background:var(--paper)}.activity-pick{margin-top:.9rem}.entry{display:block;margin:.65rem 0;padding:.55rem .7rem;border:1px solid var(--line);border-radius:.45rem;overflow-wrap:anywhere}.entry h4,.entry p{margin:.2rem 0}.entry details,.preview{margin:.65rem 0}.entry summary,.preview summary{font-weight:650;min-height:44px;padding-top:.52rem}.entry summary::after,.preview summary::after{top:1em;color:var(--plum);border-color:var(--plum)}.entry details[open]>summary::after,.preview[open]>summary::after{top:1.15em}.entry .card h3{font-size:1.22em}.entry .card h4{margin-top:.65em}.entry .actions{margin-bottom:0}.fallback{padding:.55rem;border:1px solid var(--sage);margin-top:.6rem}.fallback button,.preview button{margin-top:.55rem}.day>p{margin:.2rem 0}.warning{color:var(--plum);font-weight:650}button:disabled{opacity:.52;cursor:not-allowed}[hidden],.print-only,.paperhead{display:none!important}#agendaTitle:focus,#plannerTitle:focus,.entry h4:focus{outline:2px solid var(--sage);outline-offset:4px}.large{font-size:1.24rem}
+@media(max-width:390px){main{padding:.8rem}.panel{padding:.8rem}.controls{grid-template-columns:1fr}.brand{padding:.85rem}.brand .approved-logo{width:132px}.tag{font-size:.72rem}.entry .actions{gap:.3rem}.entry button{padding:.28rem .45rem}}
+@media print{body[data-print=card] #planPanel{display:none!important}body[data-print=card] #printCardMount{display:block!important}body:not([data-print=card]) #planPanel{display:block!important}body:not([data-print=card]) #planPanel .paperhead{display:block!important}.entry{break-inside:auto;border:0;padding:0;margin:0 0 1rem}.entry h4,.card h4,.day h3{break-after:avoid}.entry summary{display:none}.entry .card{margin:0}.entry .card>h3,.entry .card>h3+p{display:none}.card,.card *{color:#0B0B0B!important}.card.large{font-size:18pt;line-height:1.2}.day{break-inside:auto}.day:has(.entry){margin-bottom:1rem}}.transfer{margin:.75rem 0;padding:.55rem .75rem;border:1px solid var(--line);border-radius:.45rem}.transfer>summary{font-weight:650;padding:.55rem 26px .55rem 0}.transfer>summary::after{top:1em;border-color:var(--plum)}.transfer[open]>summary::after{top:1.22em}.transfer p{margin:.4rem 0}.transfer label{margin-top:.4rem}.transfer input[type=date],.transfer input[type=file],#handoffText{display:block;max-width:100%;min-height:44px;padding:.45rem .55rem;border:1px solid var(--plum);border-radius:.4rem;background:var(--paper)}.transfer input[type=file]{width:100%;font-size:.88rem}.date-controls{display:flex;gap:.5rem;align-items:end;flex-wrap:wrap}.import-preview{border-left:3px solid var(--sun);padding:.5rem .7rem;overflow-wrap:anywhere}.import-preview h4{margin:.1rem 0}.import-preview ul{padding-inline-start:1.35em}#handoffText{width:100%;resize:vertical;font:inherit}#printWeekDate{display:none}@media print{#printWeekDate{display:block;color:#0B0B0B}}.outcome-link{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:6px 12px;color:var(--plum);text-decoration:underline;text-underline-offset:3px;font:600 .8rem/1.3 Montserrat,system-ui,sans-serif}.outcome-link:focus-visible{outline:2px solid var(--plum);outline-offset:2px}.pack-return{display:flex;margin:-.4rem 0 .55rem}.pack-return a{display:inline-flex;align-items:center;min-height:44px;color:#D6B36A;font:600 .82rem/1.35 Montserrat,system-ui,sans-serif;text-underline-offset:4px}.pack-return a:focus-visible{outline:2px solid #D6B36A;outline-offset:3px}</style><style>.pg-menu{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 8px;padding:6px 12px;background:#0b0b0b;border-bottom:1px solid #d6b36a70;font:600 .82rem/1.3 Montserrat,system-ui,sans-serif}.pg-menu a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;color:#efe4d3;text-decoration:none}.pg-menu a:hover{color:#d6b36a}.pg-menu a[aria-current=page]{color:#d6b36a;box-shadow:inset 0 -2px #d6b36a}.pg-menu a:focus-visible{outline:2px solid #a85a7a;outline-offset:-2px}@media print{.pg-menu{display:none!important}}</style></head><body><header><div class="brand"><img class="approved-logo" src="petalgenda-original.jpeg" width="621" height="236" alt="Petalgenda"><small>by Nightshade Labs</small><span class="tag">Private demo</span></div></header><nav class="pg-menu" aria-label="Site menu"><a href="index.html">Home</a><a href="pack.html">Starter Pack</a><a href="studio.html" aria-current="page">Activity Studio</a><a href="guide.html">Planner Guide</a><a href="results.html">Pilot Results</a><a href="privacy.html">Privacy</a></nav><main>
+<section class="lead no-print"><p class="k">Activity Studio</p><h1>Plan the week. Keep a backup.</h1><p>Fill a time slot, choose an activity that fits, and give the host everything they need on one sheet.</p></section>
+<div class="grid"><section class="panel no-print" id="plannerPanel" aria-labelledby="plannerTitle"><p class="k">01 · Define a time slot</p><h2 id="plannerTitle" tabindex="-1">Build your agenda</h2>
+<form id="planner"><fieldset class="controls"><legend>Slot and room</legend>
+<label for="day">Day<select id="day"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></label>
+<label for="hour">Start time<input type="time" id="hour" value="14:00" required></label>
+<label for="duration">Duration<select id="duration"><option value="15">15 minutes</option><option value="30" selected>30 minutes</option></select></label>
+<label for="group">Group size<select id="group"><option value="small">4–8 people</option><option value="medium" selected>9–16 people</option><option value="large">17–24 people</option><option value="oversize">25+ people</option></select></label>
+<label for="setting">Room setting<select id="setting"><option value="indoor">Quiet indoor room</option><option value="outdoor">Quiet outdoor seating</option><option value="noisy">Loud / no seating</option></select></label>
+<label for="supplies">Available supplies<select id="supplies"><option value="none">None</option><option value="paper">Paper and pencils</option></select></label>
+<label for="location">Room name (optional)<input id="location" type="text" maxlength="48" placeholder="e.g. Community room" autocomplete="off"></label>
+<label for="host">Host role (optional)<input id="host" type="text" maxlength="38" placeholder="e.g. Activities lead" autocomplete="off"></label>
+</fieldset>
+<div class="activity-pick"><label for="activity">Matching activity<select id="activity" aria-describedby="matchStatus"></select></label><p class="muted" id="matchStatus" role="status"></p><label class="check"><input id="large" type="checkbox"> Large-print host sheet</label></div>
+<div class="actions"><button id="add" type="submit">Add to week</button><button id="cancel" type="button" class="minor" hidden>Cancel edit</button></div>
+</form><p class="state" id="status" role="status"></p>
+<details class="preview"><summary>Preview this host sheet</summary><div id="card"></div><button id="printPreview" type="button" class="minor">Print previewed host sheet</button></details>
+<noscript>Enable JavaScript to plan the week or open a host sheet.</noscript></section>
+<section class="panel" id="planPanel" aria-labelledby="agendaTitle"><div class="no-print"><p class="k">02 · Give hosts a plan</p><h2 id="agendaTitle" tabindex="-1">Weekly agenda</h2>
+<p class="muted">This is a simple week template, not a date-based calendar. Edits stay in this browser. Use staff roles and room names, not participant information.</p><p id="weekLabel" class="muted"></p><p id="weekCount" class="muted"></p>
+<div class="actions"><button id="printWeek" type="button" class="minor">Print week and host sheets</button></div><details class="transfer no-print" id="transfer"><summary id="transferTitle">Move or back up this week</summary><p class="muted">This app doesn’t sync. Move the downloaded JSON file yourself. It contains the schedule and the room and host labels you entered.</p><div class="date-controls"><label for="weekDate">Week starts on (optional Monday)<input id="weekDate" type="date"></label><button id="saveWeekDate" type="button" class="minor">Save week date</button></div><div class="actions"><button id="exportWeek" type="button" class="minor">Download week backup</button></div><div class="actions"><button id="sampleWeekPreview" type="button" class="minor">Preview a sample week</button></div><p class="muted">Viewing the fictional sample does not change your current plan.</p><label for="backupFile">Preview a week backup (.json)<input id="backupFile" type="file" accept=".json,application/json"></label><div id="importPreview" class="import-preview" hidden><div id="importSummary" tabindex="-1"></div><div id="importControls"><div class="actions"><button id="mergeWeek" type="button">Merge into current week</button></div><label class="check"><input id="replaceConsent" type="checkbox"> I understand replacing removes the current agenda.</label><button id="replaceWeek" type="button" class="minor" disabled>Replace current week</button></div></div><p class="state" id="transferStatus" role="status"></p></details></div>
+<h2 class="paperhead">Petalgenda · Weekly agenda and host sheets</h2><p id="printWeekDate"></p><div id="calendar"></div></section></div>
+<p id="handoffNotice" class="muted no-print" role="status"></p><section id="handoffPanel" class="panel no-print" aria-labelledby="handoffTitle" hidden><p class="k">Share a slot</p><h2 id="handoffTitle" tabindex="-1">Host handoff</h2><label for="handoffText">Ready-to-run host directions</label><textarea id="handoffText" readonly rows="10"></textarea><div class="actions"><button id="handoffCopy" type="button">Select directions to copy</button><button id="handoffDownload" type="button" class="minor">Download text</button><button id="handoffClose" type="button" class="minor">Close</button></div><p class="muted" id="handoffStatus" role="status"></p></section><div id="printCardMount" class="print-only"></div><footer class="no-print site-footer"><p>Prototype. The six original activities have not yet been tested with staff or participants. Nothing is sent or synced.</p><span>Petalgenda · A Nightshade Labs project</span><nav class="footer-nav" aria-label="Footer navigation"><a href="mailto:nightshadelabshq@gmail.com">Contact Us</a><a href="guide.html">Planner Guide</a><a href="privacy.html">Privacy Policy</a></nav><span class="copyright">© 2026 Nightshade Labs</span></footer></main>
+<script>'use strict';
+const $=id=>document.getElementById(id);
+const make=(name,cap,rooms,description,opening,steps,access)=>({name,cap,rooms,description,opening,steps,access,needed:[]});
+const both=['indoor','outdoor'];
+const activities={
+ cafe:make('The 12-Seat Café',16,both,'Invent a tiny neighborhood café together.','“Our café is imaginary. We’ll choose a name, a few things to serve, and a reason to visit.”',[
+ ['Name it','The Window Seat or Rainy Day Café? Invite another name if the group has one.'],
+ ['Make a menu','Toast or popcorn? Pick a drink too: hot cocoa or lemonade. Nothing is served.'],
+ ['Pick the draw','Trade-a-book night or board-game night? Add a garden window or train view.'],
+ ['Open the doors','Recap the café name, snack, drink and reason to visit. Take one last change.']
+ ],'Read each choice aloud. Allow a point, a spoken answer, listening or a pass.'),
+ museum:make('The Pocket Museum',16,['indoor'],'Make museum labels for two tiny everyday things.','“Our museum fits in a pocket. Even a button belongs here if we give it a good label.”',[
+ ['Pick a collection','Things We Carry or Small Things With Big Jobs? Choose one.'],
+ ['Choose two exhibits','Offer a button, a key, a ticket stub or a marble. Choose two.'],
+ ['Write their labels aloud','Complete this for each: “This once helped someone ___.” Try “opened the bakery” if needed.'],
+ ['Open the museum','Read both labels back. Pick the exhibit to put first.']
+ ],'Name the objects aloud; no prop, reading or personal memory is required. Designed for a quiet indoor room where short suggestions can be heard.'),
+ objects:make('Three Objects, One Story',16,['indoor'],'Tell a group story from an umbrella, envelope and spoon.','“No acting or writing needed. Pick what happens and I’ll tell the story back.”',[
+ ['Set the scene','Train station or bakery? Add a courier or a neighbor.'],
+ ['Use the umbrella','Does it protect books from rain or hide a sign for a surprise party?'],
+ ['Open the envelope','Inside: a picnic invitation or a tiny map? Use the spoon as a clue or a tool to finish the story.'],
+ ['Tell it back','Recap the setting, surprise and ending in three sentences. Offer to name the story.']
+ ],'Repeat each agreed choice. If no one volunteers, take the first offered option.'),
+ town:make('The Tiny Town Vote',24,both,'Make a few decisions for an imaginary town.','“I’ll read each choice. Raise a hand, say your pick, listen or pass.”',[
+ ['Pick the place','Covered market or community garden? Vote once after reading both choices.'],
+ ['Give it a feature','Market: recipe swap or repair table? Garden: raised herb beds or shade bench? Vote again.'],
+ ['Pick a tradition','Lantern walk or sidewalk art day? Give both a ten-second pitch and vote.'],
+ ['Read the result','Announce the place, feature and tradition. If the vote is tied, include both.']
+ ],'Hand signals are optional. Say each choice and repeat the result so everyone can follow.'),
+ bench:make('Build a Better Bench',16,both,'Invent a bench that belongs in a particular spot.','“We’re designing an imaginary park bench. We won’t build it, and we can disagree.”',[
+ ['Choose its spot','Bus stop, garden path or market entrance? Decide who might stop there.'],
+ ['Add comfort','Choose shade, a backrest or armrests. Ask why this helps at the chosen spot.'],
+ ['Add a surprise','Pick a bag shelf, nearby map or side table. Add a color or pattern.'],
+ ['Pitch the bench','Fill in: “At the ___, we built a ___ bench with ___ and ___ so people can ___.”']
+ ],'Use the offered choices to reduce pressure. Discuss imaginary users without asking for personal needs.'),
+ postcard:make('The Postcard That Never Was',16,['indoor'],'Make up a destination and a short postcard.','“We’re sending an imaginary postcard. You can contribute, point, or just listen.”',[
+ ['Pick a place','The Upside-Down Lighthouse or The Library in a Tree?'],
+ ['Find a detail','Lighthouse: clocks or umbrellas? Tree library: teacups or ladders?'],
+ ['Build three lines aloud','“Hello from ___.” “Today I spotted ___.” “Tomorrow I hope to ___.” Offer exploring or resting.'],
+ ['Deliver it','Read the three lines back. End with “See you soon” or “Wish you were here.”']
+ ],'Writing is optional. Repeat the lines aloud. Do not ask for real addresses.')
+};
+const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const groups={small:['4–8 people',8],medium:['9–16 people',16],large:['17–24 people',24],oversize:['25+ people',Infinity]};
+const rooms={indoor:'Quiet indoor room',outdoor:'Quiet outdoor seating',noisy:'Loud / no seating'};
+const suppliesLabels={none:'No supplies available',paper:'Paper and pencils available'};
+const timing={'15':['0–3','3–7','7–12','12–15'],'30':['0–4','4–11','11–23','23–30']};
+const key='petalgenda.studio.week.v3',priorKey='petalgenda.studio.week.v2',legacyKey='petalgenda.studio.week.v1';
+const resultVersions=Object.freeze({cafe:'pack01.cafe.v1',museum:'pack01.museum.v1',objects:'pack01.story.v1',town:'pack01.town.v1',bench:'pack01.bench.v1',postcard:'pack01.postcard.v1'});
+function resultLink(catalogId){return Object.hasOwn(resultVersions,catalogId)?'results.html#'+resultVersions[catalogId]:'';}
+let storage=true,editing=null,week=[],printDetails=[],weekStart=null,lastSeenRaw=null;
+const proper=(obj,k)=>typeof k==='string'&&Object.hasOwn(obj,k);
+const timeOk=s=>typeof s==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(s);
+const safe=(s,n)=>typeof s==='string'?s.replace(/[<>\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/gu,'').trim().slice(0,n).trim():'';
+function migrate(x){
+ if(!x||typeof x.id!=='string'||!days.includes(x.day)||!timeOk(x.hour)||!proper(activities,x.activity)||!proper(timing,x.duration)||!proper(groups,x.group))return null;
+ return {id:x.id,day:x.day,hour:x.hour,activity:x.activity,duration:x.duration,group:x.group,large:!!x.large,location:safe(x.location,48),host:safe(x.host,38),setting:proper(rooms,x.setting)?x.setting:'indoor',supplies:proper(suppliesLabels,x.supplies)?x.supplies:'none'};
+}
+function hydrate(){
+ let raw;
+ try{lastSeenRaw=localStorage.getItem(key);raw=lastSeenRaw;if(raw===null)raw=localStorage.getItem(priorKey);if(raw===null)raw=localStorage.getItem(legacyKey)}catch{storage=false;return}
+ if(raw===null)return;
+ try{
+  const parsed=JSON.parse(raw);
+  const entries=Array.isArray(parsed)?parsed:parsed?.slots;
+  if(!Array.isArray(entries))return;
+  if(monday(parsed?.weekStart))weekStart=parsed.weekStart;
+  const seen=new Set();week=entries.map(migrate).filter(x=>x&&!seen.has(x.id)&&seen.add(x.id));
+ }catch{}
+}
+function persist(){try{const encoded=JSON.stringify({weekStart,slots:week});localStorage.setItem(key,encoded);lastSeenRaw=encoded;storage=true}catch{storage=false}}
+// Every save writes the whole week, so load newer work from another tab before changing anything.
+function changedElsewhere(){
+ try{if(localStorage.getItem(key)===lastSeenRaw)return false}catch{return false}
+ week=[];weekStart=null;hydrate();
+ if(editing&&!week.some(y=>y.id===editing))setEdit(null);
+ dashboard();draw();updateMatches();
+ if(pendingBackup)summaryBackup(pendingBackup);
+ message('This week changed in another browser tab. The latest version is shown and your last change was not saved. Check it, then try again.');
+ $('status').scrollIntoView({block:'nearest'});
+ return true;
+}
+function message(s,changed=false){$('status').textContent=s+(changed&&!storage?' This browser blocked saving. Your changes will be lost on reload.':'')}
+function compatible(x,omit=''){
+ if(!proper(groups,x.group)||!proper(timing,x.duration)||!proper(rooms,x.setting)||!proper(suppliesLabels,x.supplies))return [];
+ const available=x.supplies==='paper'?['paper','pencil']:[];
+ return Object.entries(activities).filter(([id,a])=>id!==omit&&a.cap>=groups[x.group][1]&&a.rooms.includes(x.setting)&&a.needed.every(n=>available.includes(n))).map(([id])=>id);
+}
+const el=(tag,t)=>{const e=document.createElement(tag);if(t!==undefined)e.textContent=t;return e};
+const controlIds=['day','hour','duration','group','setting','supplies','location','host'];
+function pickSlot(){const vals=Object.fromEntries(controlIds.map(k=>[k,$(k).value]));return {...vals,location:safe(vals.location,48),host:safe(vals.host,38),large:$('large').checked,activity:$('activity').value}}
+function opt(v,label){const o=el('option',label);o.value=v;return o}
+function reason(x){
+ if(x.setting==='noisy')return 'These six activities need seated participants who can hear the host. Try a quiet seated space.';
+ if(x.group==='oversize')return 'This pack supports up to 24 people. Divide into smaller groups with separate hosts and spaces.';
+ return 'No activity in this pack matches these conditions.';
+}
+function updateMatches(want=$('activity').value){
+ const x=pickSlot(),ids=compatible(x),select=$('activity');
+ select.replaceChildren(...(ids.length?ids.map(id=>opt(id,activities[id].name)):[opt('','No compatible activities')]));
+ if(ids.includes(want))select.value=want;else select.value=ids[0]??'';
+ const editingItem=week.find(y=>y.id===editing);
+ const migratedMismatch=editingItem&&compatible(editingItem).indexOf(editingItem.activity)<0&&!ids.includes(editingItem.activity);
+ $('matchStatus').textContent=ids.length?(ids.length+' matching '+(ids.length===1?'activity':'activities')+' · no required supplies.'+(migratedMismatch?' The previously saved activity does not meet these settings. Choose a listed replacement.':'')):reason(x);
+ select.disabled=ids.length===0;$('add').disabled=ids.length===0;$('printPreview').disabled=ids.length===0;
+ const card=$('card');card.replaceChildren();if(select.value)card.append(renderCard({...pickSlot(),activity:select.value}));else card.append(el('p','No host sheet yet. Change the slot conditions to see a match.'));
+}
+function section(card,title,txt){card.append(el('h4',title),el('p',txt))}
+const minutes=s=>Number(s.slice(0,2))*60+Number(s.slice(3));
+function fmt(min){const h=Math.floor(min/60)%24;return (h%12||12)+':'+String(min%60).padStart(2,'0')+(h>=12?' PM':' AM')}
+function scheduleLine(x,start=weekStart){const date=eventDate(start,x.day);return x.day+(date?' '+date:'')+' · '+(timeOk(x.hour)?fmt(minutes(x.hour))+'–'+fmt(minutes(x.hour)+Number(x.duration)):'Start time not set')+' · '+(x.location||'Room not set')+' · '+(x.host||'Host not assigned')}
+function renderCard(x){
+ const a=activities[x.activity],node=el('article');node.className='card'+(x.large?' large':'');
+ const slots=timing[x.duration],meta=el('p',groups[x.group][0]+' · '+rooms[x.setting]+' · '+x.duration+' minutes');meta.className='meta';
+ node.append(el('h3',a.name),el('p',scheduleLine(x)),meta,el('p',a.description));
+ section(node,'Prep · 2 minutes','Seat people where they can hear. If outdoors, use a quiet, seated spot and check the weather before the session.');
+ section(node,'Materials','None required.'+(x.supplies==='paper'?' Optional: use paper and pencil for the host’s notes.':' No printing or equipment needed to run it.'));
+ section(node,'Opening line',a.opening);
+ node.append(el('h4','Run of show'));const steps=el('ol');
+ a.steps.forEach(([name,desc],i)=>{const li=el('li');li.append(el('strong',slots[i]+' min · '+name+'. '),desc);steps.append(li)});node.append(steps);
+ if(x.duration==='30')node.append(el('p','For the longer slot, invite a second idea in the middle rounds and allow more thinking time.'));
+ section(node,'Make participation optional',a.access);return node;
+}
+function button(name,label,action){
+ const b=el('button',name);b.type='button';b.className='minor';if(label)b.setAttribute('aria-label',label);b.addEventListener('click',action);return b;
+}
+function setEdit(x){
+ editing=x?.id??null;$('add').textContent=x?'Save changes':'Add to week';$('cancel').hidden=!x;
+ if(x){controlIds.forEach(k=>{$(k).value=x[k]});$('large').checked=x.large;updateMatches(x.activity);$('plannerTitle').focus();message('Editing '+activities[x.activity].name+'.')}
+}
+function swapChoices(x,region,buttonEl){
+ const expanded=buttonEl.getAttribute('aria-expanded')==='true';
+ document.querySelectorAll('.fallback').forEach(box=>{box.hidden=true});
+ document.querySelectorAll('[data-swap]').forEach(b=>b.setAttribute('aria-expanded','false'));
+ if(expanded)return;
+ buttonEl.setAttribute('aria-expanded','true');
+ const ids=compatible(x,x.activity);
+ region.hidden=false;region.replaceChildren();
+ const guidance=el('p','A fallback changes only the activity. To move rooms or switch between indoors and outdoors, use Edit first.');
+ region.append(guidance);
+ if(!ids.length){region.append(el('p','No alternate in this pack fits the current group and setting.'));return}
+ const why=el('p','All choices fit: '+x.duration+' min · '+groups[x.group][0]+' · '+rooms[x.setting]+' · no required supplies.');why.className='muted';
+ region.append(why);
+ const label=el('label','Compatible replacement'),select=el('select');
+ select.id='alternate-'+x.id;label.htmlFor=select.id;select.append(...ids.map(id=>opt(id,activities[id].name)));
+ const confirm=button('Confirm swap',null,()=>{
+  if(changedElsewhere())return;
+  const current=week.find(y=>y.id===x.id);
+  if(!current||!compatible(current,current.activity).includes(select.value)){message('That replacement no longer matches this slot.');return}
+  const replacement={...current,activity:select.value};
+  week=week.map(y=>y.id===x.id?replacement:y);
+  if(editing===x.id)setEdit(null);persist();draw(x.id);
+  message('Swapped in '+activities[replacement.activity].name+'. The time, room and host stayed the same.',true);
+ });
+ region.append(label,select,confirm);select.focus();
+}
+function draw(focusId=null){
+ invalidateChangedHandoff();
+ const node=$('calendar');node.replaceChildren();
+ const emptyCount=week.length===0;
+ $('weekCount').textContent=emptyCount?'No activities yet. Choose a slot to get started.':week.length+' '+(week.length===1?'activity':'activities')+' this week.';
+ for(const day of days){
+  const dayEl=el('section');dayEl.className='day';dayEl.append(el('h3',day));
+  const entries=week.filter(x=>x.day===day).sort((a,b)=>a.hour.localeCompare(b.hour));
+  if(!entries.length){const empty=el('p','No activities scheduled');empty.className='muted';dayEl.append(empty)}
+  for(const x of entries){
+   const a=activities[x.activity],entry=el('article');entry.className='entry';
+   const h=el('h4',a.name);h.tabIndex=-1;
+   entry.append(h,el('p',scheduleLine(x)));
+   if(!compatible(x).includes(x.activity)){const legacy=el('p','Previously saved. This activity does not fit the entered group or room; edit or choose a fallback.');legacy.className='warning';entry.append(legacy)}
+   const details=el('details'),summary=el('summary','Opening line, prep, and full host directions');
+   details.append(summary,renderCard(x));entry.append(details);
+   const actions=el('div');actions.className='actions no-print';
+   const fallback=el('div');fallback.className='fallback no-print';fallback.id='fallback-'+x.id;fallback.hidden=true;
+   const swap=button('Find fallback','Find fallback for '+a.name+' on '+day+' at '+fmt(minutes(x.hour)),()=>swapChoices(x,fallback,swap));
+   swap.dataset.swap='1';swap.setAttribute('aria-controls',fallback.id);swap.setAttribute('aria-expanded','false');
+   actions.append(button('Edit','Edit '+a.name+' on '+day+' at '+fmt(minutes(x.hour)),()=>setEdit(x)),swap,
+    button('Print card','Print host card for '+a.name+' on '+day+' at '+fmt(minutes(x.hour)),()=>printSheets('card',x)),
+    button('Host handoff','Open host handoff for '+a.name+' on '+day+' at '+fmt(minutes(x.hour)),()=>openHandoff(x)),
+    button('Remove','Remove '+a.name+' from '+day+' at '+fmt(minutes(x.hour)),()=>{
+     if(changedElsewhere())return;
+     week=week.filter(y=>y.id!==x.id);if(editing===x.id)setEdit(null);persist();draw();message(a.name+' removed.',true);$('agendaTitle').focus();
+   }));
+   const outcomeHref=resultLink(x.activity);
+   if(outcomeHref){
+    const outcome=el('a','Record outcome');
+    outcome.href=outcomeHref;
+    outcome.className='outcome-link';
+    actions.append(outcome);
+   }
+   entry.append(actions,fallback);dayEl.append(entry);if(focusId===x.id)setTimeout(()=>h.focus(),0);
+  }node.append(dayEl);
+ }
+}
+function overlap(a,b){
+ if(a.day!==b.day)return false;
+ const sameRoom=!a.location||!b.location||a.location.toLowerCase()===b.location.toLowerCase();
+ const sameHost=!!a.host&&!!b.host&&a.host.toLowerCase()===b.host.toLowerCase();
+ return (sameRoom||sameHost)&&minutes(a.hour)<minutes(b.hour)+Number(b.duration)&&minutes(b.hour)<minutes(a.hour)+Number(a.duration);
+}
+function printSheets(mode,x){
+ if(mode==='card'){
+  if(!x||!proper(activities,x.activity)||!timeOk(x.hour)){message('Choose a time and a matching activity before printing.');return}
+  $('printCardMount').replaceChildren(renderCard(x));
+ }
+ document.body.dataset.print=mode;
+ if(mode==='week'){printDetails=[...$('calendar').querySelectorAll('details')].map(d=>[d,d.open]);printDetails.forEach(([d])=>d.open=true)}
+ window.print();
+}
+window.addEventListener('afterprint',()=>{printDetails.forEach(([d,open])=>d.open=open);printDetails=[];delete document.body.dataset.print;$('printCardMount').replaceChildren()});
+$('planner').addEventListener('submit',e=>{
+ e.preventDefault();if(changedElsewhere())return;const x={...pickSlot(),id:editing||globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2)};
+ if(!timeOk(x.hour)||!days.includes(x.day)||minutes(x.hour)+Number(x.duration)>1440){message('Choose a valid start and end time on the selected day.');return}
+ if(!compatible(x).includes(x.activity)){message('Choose a compatible activity first.');return}
+ if(week.some(y=>y.id!==x.id&&overlap(x,y))){message('This overlaps an activity in the same room, an unspecified room, or with the same host. Choose a different time, room, or host.');return}
+ const was=editing;week=was?week.map(y=>y.id===x.id?x:y):[...week,x];setEdit(null);persist();draw(x.id);
+ message((was?'Updated ':'Added ')+activities[x.activity].name+'.',true);
+});
+['duration','group','setting','supplies'].forEach(id=>$(id).addEventListener('change',()=>updateMatches()));
+['activity','day','hour','location','host','large'].forEach(id=>$(id).addEventListener('change',()=>updateMatches()));
+$('cancel').addEventListener('click',()=>{setEdit(null);$('plannerTitle').focus();message('Edit canceled.')});
+$('printWeek').addEventListener('click',()=>printSheets('week'));
+$('printPreview').addEventListener('click',()=>printSheets('card',pickSlot()));
+hydrate();
+const backupFormat='petalgenda.portable-week',backupVersion=1,maxBytes=131072,maxSlots=150;
+const slotKeys=['id','day','hour','activity','duration','group','large','location','host','setting','supplies'];
+const invalidText=/[<>\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/u;
+const strictHuman=(s,n)=>typeof s==='string'&&s.length<=n&&s===s.trim()&&!invalidText.test(s);
+const recordId=/^[A-Za-z0-9_-]{1,80}$/;
+let pendingBackup=null,fileTurn=0,handoff='',handoffSlot=null;
+function monday(s){
+ if(typeof s!=='string'||!/^(19\d\d|20\d\d|21\d\d)-\d\d-\d\d$/.test(s))return false;
+ const d=new Date(s+'T12:00:00Z');
+ return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===s&&d.getUTCDay()===1;
+}
+function eventDate(start,day){
+ if(!start)return '';
+ const d=new Date(start+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+days.indexOf(day));return d.toISOString().slice(0,10);
+}
+function exactKeys(obj,allowed){return !!obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).length===allowed.length&&allowed.every(k=>Object.hasOwn(obj,k))}
+function slotForExport(x){return Object.fromEntries(slotKeys.map(k=>[k,x[k]]))}
+function strictSlot(x){
+ return exactKeys(x,slotKeys)&&typeof x.id==='string'&&recordId.test(x.id)&&days.includes(x.day)&&timeOk(x.hour)&&proper(activities,x.activity)&&proper(timing,x.duration)&&minutes(x.hour)+Number(x.duration)<=1440&&proper(groups,x.group)&&proper(rooms,x.setting)&&proper(suppliesLabels,x.supplies)&&typeof x.large==='boolean'&&strictHuman(x.host,38)&&strictHuman(x.location,48);
+}
+function timestamp(s){return typeof s==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString()===s}
+function parseBackup(raw){
+ if(typeof raw!=='string'||raw.length>maxBytes)throw Error('Choose a Petalgenda JSON backup under 128 KB.');
+ let x;try{x=JSON.parse(raw)}catch{throw Error('This file is not valid JSON. Choose a Petalgenda backup.')}
+ if(!exactKeys(x,['format','version','exportedAt','weekStart','slots'])||x.format!==backupFormat||x.version!==backupVersion)throw Error('This is not a supported Petalgenda week backup.');
+ if(!timestamp(x.exportedAt)||!(x.weekStart===null||monday(x.weekStart))||!Array.isArray(x.slots)||x.slots.length>maxSlots)throw Error('The backup date or activity count is invalid.');
+ if(!x.slots.every(strictSlot))throw Error('A slot has an invalid field, unsupported activity, or disallowed text. Nothing was imported.');
+ if(new Set(x.slots.map(y=>y.id)).size!==x.slots.length)throw Error('The backup has duplicate slot IDs. Nothing was imported.');
+ const overlaps=x.slots.some((a,i)=>x.slots.slice(i+1).some(b=>overlap(a,b)));
+ if(overlaps)throw Error('Some backup slots overlap in the same room or use the same host. Fix the original plan and export it again.');
+ return {...x,slots:x.slots.map(slotForExport)};
+}
+function sameSlot(a,b){return slotKeys.filter(k=>k!=='id').every(k=>a[k]===b[k])}
+function mergeWeek(current,start,incoming){
+ if(start&&incoming.weekStart&&incoming.weekStart!==start)return{error:'These are different calendar weeks. Merge is unavailable.'};
+ const slots=[...current];let duplicates=0;
+ for(const item of incoming.slots){
+  const sameId=slots.find(x=>x.id===item.id);
+  if(sameId&&!sameSlot(sameId,item))return{error:'A schedule item with the same ID has changed. Merge would be ambiguous.'};
+  if(slots.some(x=>sameSlot(x,item))){duplicates++;continue}
+  if(slots.some(x=>overlap(x,item)))return{error:'A timeslot conflicts with the current agenda. Merge will not change anything.'};
+  slots.push(item);
+ }
+ if(slots.length>maxSlots)return{error:'The combined week exceeds 150 activities.'};
+ return{slots,start:start??incoming.weekStart,added:incoming.slots.length-duplicates,duplicates};
+}
+function note(s){$('transferStatus').textContent=s}
+function fileDownload(text,type,name){
+ const url=URL.createObjectURL(new Blob([text],{type}));
+ const a=el('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function downloadWeek(){
+ const x={format:backupFormat,version:backupVersion,exportedAt:new Date().toISOString(),weekStart,slots:week.map(slotForExport)};
+ const text=JSON.stringify(x,null,2)+'\n';
+ try{
+  if(new Blob([text]).size>maxBytes)throw Error('This week is larger than the 128 KB backup limit.');
+  parseBackup(text);
+ }catch(e){note(e.message);return}
+ fileDownload(text,'application/json','petalgenda-week-'+(weekStart??'template')+'.json');
+ note('Backup downloaded. It includes only this agenda’s activities, any week date, and the room and host labels you entered.');
+}
+const exampleWeek="{\"format\":\"petalgenda.portable-week\",\"version\":1,\"exportedAt\":\"2026-12-16T15:00:00.000Z\",\"weekStart\":null,\"slots\":[{\"id\":\"demo-recreation-01\",\"day\":\"Monday\",\"hour\":\"10:30\",\"activity\":\"cafe\",\"duration\":\"15\",\"group\":\"medium\",\"large\":false,\"location\":\"Quiet lounge\",\"host\":\"Floor staff\",\"setting\":\"indoor\",\"supplies\":\"none\"},{\"id\":\"demo-recreation-02\",\"day\":\"Tuesday\",\"hour\":\"15:30\",\"activity\":\"town\",\"duration\":\"30\",\"group\":\"large\",\"large\":false,\"location\":\"Community hall\",\"host\":\"Rec lead\",\"setting\":\"indoor\",\"supplies\":\"none\"},{\"id\":\"demo-recreation-03\",\"day\":\"Thursday\",\"hour\":\"16:00\",\"activity\":\"bench\",\"duration\":\"15\",\"group\":\"medium\",\"large\":false,\"location\":\"Covered patio\",\"host\":\"Volunteer\",\"setting\":\"outdoor\",\"supplies\":\"none\"},{\"id\":\"demo-recreation-04\",\"day\":\"Saturday\",\"hour\":\"11:00\",\"activity\":\"objects\",\"duration\":\"30\",\"group\":\"medium\",\"large\":false,\"location\":\"Quiet side room\",\"host\":\"Rec lead\",\"setting\":\"indoor\",\"supplies\":\"none\"}]}";
+function summaryBackup(x,readOnly=false){
+ const mount=$('importPreview');mount.hidden=false;$('importControls').hidden=readOnly;
+ const total=x.slots.length;
+ const title=el('h4',readOnly?'Fictional sample week':'Backup preview');
+ const label=el('p',(x.weekStart?'Week of '+x.weekStart:'Undated week template')+' · '+total+' '+(total===1?'activity':'activities')+' · exported '+x.exportedAt.slice(0,10)+' UTC.');
+ const list=el('ul');
+ const sorted=[...x.slots].sort((a,b)=>days.indexOf(a.day)-days.indexOf(b.day)||a.hour.localeCompare(b.hour));
+ sorted.slice(0,8).forEach(a=>list.append(el('li',activities[a.activity].name+' · '+scheduleLine(a,x.weekStart))));
+ if(total>8)list.append(el('li','…plus '+(total-8)+' more.'));
+ if(readOnly){
+  $('importSummary').replaceChildren(title,label,list,el('p','Preview only. Your current week has not changed.'));
+  $('mergeWeek').disabled=true;
+  return;
+ }
+ const merge=mergeWeek(week,weekStart,x);
+ const guide=el('p',merge.error??('Merge would add '+merge.added+' and skip '+merge.duplicates+' '+(merge.duplicates===1?'duplicate':'duplicates')+'.'));
+ $('importSummary').replaceChildren(title,label,list,guide);$('mergeWeek').disabled=!!merge.error;
+}
+function resetBackup(){pendingBackup=null;$('importPreview').hidden=true;$('replaceConsent').checked=false;$('replaceWeek').disabled=true}
+function previewSampleWeek(){
+ ++fileTurn;
+ resetBackup();
+ $('backupFile').value='';
+ try{
+  summaryBackup(parseBackup(exampleWeek),true);
+  $('importSummary').focus();
+  note('Fictional sample only. Your current week has not changed.');
+ }catch(e){note('The sample week could not be loaded. Your current week has not changed.');}
+}
+async function previewBackup(){
+ const turn=++fileTurn;resetBackup();note('');
+ const file=$('backupFile').files?.[0];
+ if(!file)return;
+ if(file.size>maxBytes){note('Choose a Petalgenda JSON backup under 128 KB.');return}
+ try{
+  const raw=await file.text();if(turn!==fileTurn)return;
+  pendingBackup=parseBackup(raw);summaryBackup(pendingBackup);
+  $('importSummary').focus();note('Preview only. Your current week has not changed.');
+ }catch(e){if(turn===fileTurn)note(e.message||'The selected backup could not be read.')}
+}
+function dashboard(){
+ $('weekDate').value=weekStart??'';
+ $('weekLabel').textContent=weekStart?'Week of '+weekStart:'Undated week template';
+ $('printWeekDate').textContent=weekStart?'Week of '+weekStart:'Undated week template';
+}
+function commitImport(mode){
+ if(!pendingBackup||mode==='replace'&&!$('replaceConsent').checked)return;
+ const x=pendingBackup,merged=mode==='merge'?mergeWeek(week,weekStart,x):{slots:x.slots,start:x.weekStart};
+ if(merged.error){summaryBackup(x);note(merged.error+' Your current week is unchanged.');return}
+ try{
+  const existing=localStorage.getItem(key);
+  if(existing!==lastSeenRaw){note('This agenda changed in another browser tab. Reload before importing. Your current week is unchanged.');return}
+  const encoded=JSON.stringify({weekStart:merged.start,slots:merged.slots});
+  localStorage.setItem(key,encoded);lastSeenRaw=encoded;storage=true;
+ }catch{note('This browser could not save the imported week. Your current week is unchanged.');return}
+ week=merged.slots;weekStart=merged.start;setEdit(null);dashboard();draw();updateMatches();
+ resetBackup();$('backupFile').value='';$('transferTitle').focus();
+ note(mode==='merge'?'Merged '+merged.added+' '+(merged.added===1?'activity':'activities')+'; skipped '+merged.duplicates+' duplicate'+(merged.duplicates===1?'':'s')+'.':'Replaced the current agenda with '+week.length+' '+(week.length===1?'activity.':'activities.'));
+}
+function formatHost(x,start=weekStart){
+ const a=activities[x.activity],slots=timing[x.duration];
+ const dateline=x.day+(start?' '+eventDate(start,x.day):' (date not set)');
+ const validFit=compatible(x).includes(x.activity);
+ return ['PETALGENDA | HOST HANDOFF',a.name,'',
+  'WHEN: '+dateline+', '+fmt(minutes(x.hour))+'–'+fmt(minutes(x.hour)+Number(x.duration))+' (local time)',
+  'ROOM: '+(x.location||'Not set')+' | '+rooms[x.setting],
+  'HOST: '+(x.host||'Not assigned'),
+  'GROUP: '+groups[x.group][0]+' | '+x.duration+' minutes',
+  ...(!validFit?['CHECK THE SLOT: The saved activity may not fit the listed room or group size.']:[]),
+  '', 'PREP (2 MIN BEFORE): Seat people where they can hear. For outdoors, use quiet seating and check the weather.',
+  'MATERIALS: None required.'+(x.supplies==='paper'?' Optional: paper and pencil for the host.':''),
+  '', 'OPENING LINE: '+a.opening,'','RUN OF SHOW',
+  ...a.steps.map(([name,desc],i)=>slots[i]+' min | '+name+': '+desc),
+  ...(x.duration==='30'?['Allow extra thinking time and invite another suggestion during the middle rounds.']:[]),
+  '', 'PARTICIPATION: '+a.access,''
+ ].join('\n');
+}
+function openHandoff(x){
+ const current=week.find(slot=>slot.id===x.id);
+ if(!current)return;
+ x=current;
+ handoffSlot={id:x.id,fields:JSON.stringify(slotForExport(x)),start:weekStart};
+ $('handoffNotice').textContent='';
+ const when=eventDate(weekStart,x.day)||x.day.toLowerCase();
+ handoff=formatHost(x);
+ $('handoffPanel').hidden=false;$('handoffText').value=handoff;
+ $('handoffDownload').dataset.filename='petalgenda-host-'+when+'-'+x.hour.replace(':','')+'-'+x.activity+'.txt';
+ $('handoffStatus').textContent='Check the room and host labels before sharing this text yourself.';
+ $('handoffTitle').focus();
+}
+function copyHandoff(){
+ if(!handoff)return;
+ // Use native manual copy so no delayed clipboard write can outlive the current plan.
+ $('handoffText').focus();$('handoffText').select();
+ $('handoffStatus').textContent='Automatic copy is unavailable. The text is selected; use your device’s Copy command or download the file.';
+}
+function clearHandoff(){
+ handoff='';handoffSlot=null;$('handoffPanel').hidden=true;$('handoffText').value='';
+ delete $('handoffDownload').dataset.filename;$('handoffStatus').textContent='';
+}
+function invalidateChangedHandoff(){
+ if(!handoffSlot)return;
+ const current=week.find(slot=>slot.id===handoffSlot.id);
+ if(current&&handoffSlot.start===weekStart&&handoffSlot.fields===JSON.stringify(slotForExport(current)))return;
+ clearHandoff();
+ $('handoffNotice').textContent='The open host handoff is no longer current. Open a new handoff from the updated plan. Previously copied or downloaded directions are not recalled.';
+}
+function closeHandoff(){
+ clearHandoff();$('agendaTitle').focus();
+}
+function saveWeekDate(){
+ const s=$('weekDate').value;
+ if(s&&!monday(s)){note('Choose a Monday for the week start, or clear the date for a reusable template.');return}
+ if(changedElsewhere()){note('Week date not saved. This agenda changed in another browser tab; try again.');return}
+ weekStart=s||null;persist();dashboard();draw();updateMatches();
+ if(pendingBackup)summaryBackup(pendingBackup);
+ note((weekStart?'Set week of '+weekStart+'.':'Removed the week date.')+(!storage?' This browser blocked saving the date.':''));
+}
+$('sampleWeekPreview').addEventListener('click',previewSampleWeek);
+$('backupFile').addEventListener('change',()=>void previewBackup());
+$('exportWeek').addEventListener('click',downloadWeek);
+$('saveWeekDate').addEventListener('click',saveWeekDate);
+$('mergeWeek').addEventListener('click',()=>commitImport('merge'));
+$('replaceWeek').addEventListener('click',()=>commitImport('replace'));
+$('replaceConsent').addEventListener('change',()=>{$('replaceWeek').disabled=!$('replaceConsent').checked});
+$('handoffCopy').addEventListener('click',()=>void copyHandoff());
+$('handoffDownload').addEventListener('click',()=>{if(handoff)fileDownload(handoff,'text/plain;charset=utf-8',$('handoffDownload').dataset.filename)});
+$('handoffClose').addEventListener('click',closeHandoff);
+function preselectPackActivity(){
+ if(typeof location==='undefined'||typeof URLSearchParams!=='function')return;
+ const requests=new URLSearchParams(location.search).getAll('activity');
+ if(!requests.length)return;
+ const id=requests[0];
+ if(requests.length!==1||!proper(activities,id)){
+  message('That activity link was not recognized. Choose an activity below.');return;
+ }
+ if(!compatible(pickSlot()).includes(id)){
+  message('That activity does not fit these settings. Adjust the room or group to find it.');return;
+ }
+ updateMatches(id);
+ message(activities[id].name+' is selected, not scheduled. Confirm the slot, then choose Add to week.');
+}
+dashboard();
+updateMatches();draw();preselectPackActivity();</script></body></html>

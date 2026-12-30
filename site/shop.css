@@ -56,3 +56,8 @@ button.show-more{margin:18px auto;display:flex;background:transparent;color:inhe
 @media(max-width:480px){.team input{flex-basis:100%}.team button{padding-left:12px;padding-right:12px}}
 @media(max-width:760px){main .page-hero{padding-top:92px!important}}
 @media(max-width:480px){.filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:12px}.filters>*{min-width:0}.filters select,.filters input:not([type=checkbox]){max-width:100%;width:100%}}
+
+/* runner: a compact heading once the event is under way */
+@media screen and (max-width:760px){body.running main .page-hero{padding-top:14px!important;min-height:0;background:none}body.running .page-hero>p:not(.eyebrow),body.running .page-hero::after{display:none}body.running .page-hero h1{font-size:1.4rem!important;max-width:none}}
+.print-only{display:none}
+@media print{.print-only{display:block}}

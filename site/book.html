@@ -55,7 +55,33 @@ function chooser(){
  $('clearFilters').addEventListener('click',check);
  check();
 }
+// A whole event (box, party kit or team event) with one host.
+function wholeEvent(ev){
+ const hero=document.querySelector('.page-hero'),places=ev.places.filter(p=>h.places.includes(p));
+ hero.querySelector('h1').textContent='Book this event';
+ box.innerHTML=`<p class="sample-label">Sample host (fictional)</p><p>Host: <a href="host.html?id=${esc(h.id)}">${esc(h.name)}</a></p>
+ <p>Event: <strong>${esc(ev.title)}</strong>. ${esc(ev.summary)}</p>
+ <form class="form" id="book" novalidate autocomplete="off">
+ <label>Kind of place<select id="bPlace">${options(places.map(p=>({id:p,name:placeName(p)})),'Choose a place',places.includes(param('place'))?param('place'):'')}</select></label>
+ <label>Group size (number of people)<input id="bSize" type="number" min="1" step="1" inputmode="numeric" aria-describedby="sizeHint"></label><p id="sizeHint">This event suits ${ev.min} to ${ev.max} people.</p>
+ <label>Preferred date (optional)<input id="bDate" type="date"></label>
+ <label>Preferred time of day<select id="bPart">${options(H.dayParts.map(d=>({id:d,name:d})),'Choose a time of day')}</select></label>
+ <p class="form-error" id="error" role="alert"></p>
+ <p><button type="submit" class="button">Preview request</button></p></form>
+ <div id="preview" aria-live="polite"></div>
+ <p class="send"><button type="button" disabled>Sending booking requests is not available yet</button></p>`;
+ const $=id=>document.getElementById(id);
+ $('book').addEventListener('input',()=>{$('preview').innerHTML='';$('error').textContent='';});
+ $('book').addEventListener('submit',e=>{e.preventDefault();
+  const place=$('bPlace').value,size=Number($('bSize').value),part=$('bPart').value,date=$('bDate').value;
+  const bad=!place?'Choose a kind of place.':!Number.isInteger(size)||size<ev.min||size>ev.max?`Enter a group size from ${ev.min} to ${ev.max}.`:!part?'Choose a time of day.':'';
+  $('error').textContent=bad;
+  $('preview').innerHTML=bad?'':`<section class="box request" aria-labelledby="rq"><h2 id="rq">Request preview (not sent)</h2><dl><dt>Host</dt><dd>${esc(h.name)} (fictional sample)</dd><dt>Event</dt><dd>${esc(ev.title)}</dd><dt>Place</dt><dd>${esc(placeName(place))}</dd><dt>Group size</dt><dd>${size} ${size===1?'person':'people'}</dd>${date?`<dt>Preferred date</dt><dd>${esc(date)}</dd>`:''}<dt>Preferred time</dt><dd>${esc(part)}</dd></dl><p>Booking is not open yet. You can run this one yourself today.</p><p class="actions"><a class="button" href="run.html?event=${esc(ev.id)}&amp;people=${size}">Run it yourself now</a></p></section>`;
+ });
+}
+const whole=h&&P.find(PG.events,param('event'));
 if(!h)chooser();
+else if(whole&&H.serves(h,whole))wholeEvent(whole);
 else{
  const acts=h.activities.map(activity).filter(Boolean),wanted=param('activity'),start=acts.find(a=>a.id===wanted);
  box.innerHTML=`<p class="sample-label">Sample host (fictional)</p><p>Host: <a href="host.html?id=${esc(h.id)}">${esc(h.name)}</a></p>
@@ -64,6 +90,7 @@ else{
  <label>Activity<select id="bActivity">${options(acts.map(a=>({id:a.id,name:a.title})),'Choose an activity',start?start.id:'')}</select></label>
  <label>Kind of place<select id="bPlace"></select></label>
  <label>Group size (number of people)<input id="bSize" type="number" min="1" step="1" inputmode="numeric" aria-describedby="sizeHint"></label><p id="sizeHint"></p>
+ <label>Preferred date (optional)<input id="bDate" type="date"></label>
  <label>Preferred time of day<select id="bPart">${options(H.dayParts.map(d=>({id:d,name:d})),'Choose a time of day')}</select></label>
  <p class="form-error" id="error" role="alert"></p>
  <p><button type="submit" class="button">Preview request</button></p></form>
@@ -83,7 +110,7 @@ else{
   else if(!Number.isInteger(size)||size<a.min||size>a.max)bad=`Enter a group size from ${a.min} to ${a.max}.`;
   else if(!part)bad='Choose a time of day.';
   $('error').textContent=bad;
-  $('preview').innerHTML=bad?'':`<section class="box request" aria-labelledby="rq"><h2 id="rq">Request preview (not sent)</h2><dl><dt>Host</dt><dd>${esc(h.name)} (fictional sample)</dd><dt>Activity</dt><dd>${esc(a.title)}</dd><dt>Place</dt><dd>${esc(placeName(place))}</dd><dt>Group size</dt><dd>${size} ${size===1?'person':'people'}</dd><dt>Preferred time</dt><dd>${esc(part)}</dd></dl><p>Booking is not open yet. You can run this one yourself today.</p><p class="actions"><a class="button" href="run.html?activity=${esc(a.id)}&amp;people=${size}">Run it yourself now</a><a class="ghost" href="activities.html">Back to activities</a></p></section>`;
+  $('preview').innerHTML=bad?'':`<section class="box request" aria-labelledby="rq"><h2 id="rq">Request preview (not sent)</h2><dl><dt>Host</dt><dd>${esc(h.name)} (fictional sample)</dd><dt>Activity</dt><dd>${esc(a.title)}</dd><dt>Place</dt><dd>${esc(placeName(place))}</dd><dt>Group size</dt><dd>${size} ${size===1?'person':'people'}</dd>${$('bDate').value?`<dt>Preferred date</dt><dd>${esc($('bDate').value)}</dd>`:''}<dt>Preferred time</dt><dd>${esc(part)}</dd></dl><p>Booking is not open yet. You can run this one yourself today.</p><p class="actions"><a class="button" href="run.html?activity=${esc(a.id)}&amp;people=${size}">Run it yourself now</a><a class="ghost" href="activities.html">Back to activities</a></p></section>`;
  });
 }
 </script>

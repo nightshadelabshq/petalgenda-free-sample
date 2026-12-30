@@ -15,6 +15,7 @@
 <form class="filters no-print" role="search" aria-label="Filter kits" onsubmit="return false">
 <label>Age group<select id="fAge"></select></label>
 <label>Kind of place<select id="fPlace"></select></label>
+<label>Printing<select id="fFree"><option value="">All kits</option><option value="free">Free now</option></select></label>
 <div class="wide"><button type="button" id="clearFilters">Clear filters</button></div>
 </form>
 <section aria-labelledby="printH"><h2 id="printH">Printable kits</h2><p>Pages to print. Some are free to print now.</p><p id="printCount" role="status"></p><ul class="cards" id="printList"></ul></section>
@@ -27,13 +28,14 @@
 const {hostLink,PG,esc,chips,options,filterList,agePlace}=P;
 document.getElementById('fAge').innerHTML=options(PG.ages,'All ages');
 document.getElementById('fPlace').innerHTML=options(PG.places,'Any place');
-const controls={age:'fAge',place:'fPlace'},el=id=>document.getElementById(id);
+const controls={age:'fAge',place:'fPlace',free:'fFree'},el=id=>document.getElementById(id);
 
 const card=(k,f)=>{const href='kit.html?id='+encodeURIComponent(k.id),pages=k.prints&&k.prints.reduce((n,p)=>n+p.pages,0);
  const meta=k.prints?`${pages} page${pages===1?'':'s'} · ${k.free?'Free to print':'Buying is not available yet'}`:'Box of supplies · Buying is not available yet';
  return `<li class="card" data-id="${esc(k.id)}"><h3><a href="${href}">${esc(k.title)}</a></h3><p>${esc(k.summary)}</p><p class="meta">${meta}</p>${chips(k)}<div class="actions"><a class="ghost" href="${href}">See the kit</a><a class="ghost" href="${esc(hostLink(k,f))}&amp;for=${esc(k.id)}">Get a host</a></div></li>`};
-filterList({controls,items:PG.printKits,match:agePlace,card,target:el('printList'),count:el('printCount'),noun:'printable kit',page:12});
-filterList({controls,items:PG.itemKits,match:agePlace,card,target:el('itemList'),count:el('itemCount'),noun:'item kit',page:12});
+const match=(k,f)=>agePlace(k,f)&&(f.free!=='free'||!!k.free);
+filterList({controls,items:[...PG.printKits].sort((a,b)=>!!b.free-!!a.free),match,card,target:el('printList'),count:el('printCount'),noun:'printable kit',page:12});
+filterList({controls,items:PG.itemKits,match,card,target:el('itemList'),count:el('itemCount'),noun:'item kit',page:12});
 </script>
 </body>
 </html>

@@ -68,7 +68,7 @@ if(wanted&&(asked.age||asked.place)&&suits(wanted,asked)&&!PG.hosts.some(h=>matc
 // Hosts who already list some of the item's activities come first; the rest say so.
 const partsOf=x=>x?x.parts||x.uses||[]:[];
 const wantedParts=partsOf(item),listedCount=h=>wantedParts.filter(id=>h.activities.includes(id)).length;
-const hostCard=(h,f)=>{const want=partsOf(item),html=H.card(h,f.activity||want,f.place);
+const hostCard=(h,f)=>{const want=partsOf(item),html=H.card(h,f.activity||want,f.place,!f.activity&&item&&PG.events.includes(item)?item:null);
  return !f.activity&&want.length&&!listedCount(h)?html.replace('<div class="actions">','<p class="quiet">Does not list any of its activities yet.</p><div class="actions">'):html;};
 // Coming from a pack, kit or event: keep its name in view until the filters move away from it.
 let forNote=null;

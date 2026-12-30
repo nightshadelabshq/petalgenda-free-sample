@@ -26,11 +26,14 @@ else{
  hero.querySelector('h1').textContent=a.title;hero.querySelector('h1+p').textContent=a.summary;
  const hosts=hostsFor(a.id),id=encodeURIComponent(a.id);
  box.innerHTML=`${chips(a)}<p class="meta">${a.minutes} minutes · ${a.min}–${a.max} people · ${esc(name(PG.kinds,a.kind))} · ${esc(a.energy)} energy${a.scored?' · team scores':''}</p>
- <div class="two"><section class="box" aria-labelledby="self"><h2 id="self">Run it yourself</h2><p>The screen leads: what to set up, what to say, a timer and the finish. No hosting experience needed.</p><p class="actions"><a class="button" href="run.html?activity=${id}">Run it on screen</a></p></section>
+ <div class="two no-print"><section class="box" aria-labelledby="self"><h2 id="self">Run it yourself</h2><p>The screen leads: what to set up, what to say, a timer and the finish. No hosting experience needed.</p><p class="actions"><a class="button" href="run.html?activity=${id}">Run it on screen</a></p></section>
  <section class="box" aria-labelledby="hosted"><h2 id="hosted">Get a host</h2><p>${hosts.length?`${hosts.length} sample host${hosts.length>1?'s':''} especially enjoy${hosts.length>1?'':'s'} running this.`:'Browse sample hosts by age, place and area.'} Booking is a preview and is not available yet.</p><p class="actions"><a class="button" href="hosts.html?${hosts.length?'activity='+id:''}${esc(P.carry(chosen))}">Get a host</a></p></section></div>
  <h2>Before you start</h2><p><strong>Supplies:</strong> ${esc(supplyText(a.supplies))}</p><p><strong>Set up:</strong> ${esc(a.setup)}</p><p><strong>Make it fit:</strong> ${esc(a.adapt)}</p><p><strong>Safety:</strong> ${esc(a.safety)}</p>
  <h2>How it goes</h2><ol>${a.steps.map(s=>`<li><strong>${esc(s.title)}</strong> · ${s.minutes} min</li>`).join('')}</ol>
+ <p class="actions no-print"><button type="button" id="printSheet">Print host sheet</button></p>
+ <section class="print-only sheet" aria-label="Host sheet"><h2>Host sheet (may show answers)</h2><p><strong>Say:</strong> ${esc(a.say)}</p><ol>${a.steps.map(s=>`<li><h3>${esc(s.title)} · ${s.minutes} min</h3><p><strong>Read aloud:</strong> ${esc(s.prompt)}</p><p><strong>Host cue:</strong> ${esc(s.cue)}</p></li>`).join('')}</ol>${a.scored?`<p><strong>Scoring:</strong> ${esc(a.scoring)}</p>`:''}</section>
  <p class="quiet">Sample content; not yet tested with live groups.</p>`;
+ document.getElementById('printSheet').addEventListener('click',()=>window.print());
  const events=PG.events.filter(e=>e.parts.includes(a.id)),kits=PG.itemKits.filter(k=>k.uses.includes(a.id));
  const links=[...events.map(e=>`<li><a href="run.html?event=${esc(e.id)}">${esc(e.title)}</a> · ${e.type==='box'?'complete event':e.type==='team'?'team event':'party kit'}, runs on screen</li>`),...kits.map(k=>`<li><a href="kit.html?id=${esc(k.id)}">${esc(k.title)}</a> · item kit</li>`)];
  if(links.length)box.insertAdjacentHTML('beforeend',`<h2>Also part of</h2><ul>${links.join('')}</ul>`);

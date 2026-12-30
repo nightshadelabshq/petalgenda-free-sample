@@ -58,6 +58,18 @@ const clocks=new Map(),ticked=new Set(),granted=new Set();
 const bonus=()=>[...granted].reduce((n,i)=>n+event.parts[i].startScore,0);
 function grant(x){if(x.a.startScore&&!granted.has(x.i)){granted.add(x.i);teams.forEach(t=>t.score+=x.a.startScore);}}
 
+// A short chime and buzz so a timer is noticed from across the room. Made on the device; nothing is loaded.
+let audio=null,muted=false,lock=null;
+function armSound(){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();}catch(e){audio=null}}
+function chime(){
+ if(muted)return;
+ try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+ if(!audio)return;
+ [660,880,660].forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.35;o.frequency.value=f;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.25,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+.32);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.33);});
+}
+// Keeps a phone or tablet from sleeping in the middle of an event, where the browser allows it.
+async function stayAwake(){try{if(navigator.wakeLock&&(!lock||lock.released))lock=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&at>0&&at<screens.length-1)stayAwake();});
 function stopClock(){if(ticking){left=Math.max(0,Math.round((ends-Date.now())/1000));clearInterval(ticking);ticking=null;}}
 function startClock(){if(ticking||left<=0)return;ends=Date.now()+left*1000;ticking=setInterval(tick,250);}
 function tick(){
@@ -65,7 +77,7 @@ function tick(){
  showTime(s);
  if(s===0){
   const had=document.activeElement&&document.activeElement.id==='toggle';
-  stopClock();clockButton();say('Time is up. Finish the sentence, then press Next.');
+  stopClock();clockButton();chime();say('Time is up. Finish the sentence, then press Next.');
   if(had)stage.querySelector('[data-act="more"]').focus();
  }
 }
@@ -104,6 +116,9 @@ function draw(focus){
  if(screens[at].type==='intro')grant(screens[at]);
  if(drawn!==null&&screens[drawn].type==='step')clocks.set(drawn,left);
  drawn=at;
+ // Once under way, the heading shrinks so the prompt is in view on a phone.
+ document.body.classList.toggle('running',at>0);
+ if(at>0&&at<screens.length-1)stayAwake();
  const x=screens[at];let h='';
  if(x.type==='setup'){
   h=`<h2 tabindex="-1">Get ready</h2><p>About ${total} minutes of activity, plus a few minutes to settle and finish. Tick each line when it is done. You do not need to have hosted before.</p><p><strong>Supplies:</strong> ${esc(supplyText(event.supplies))}</p>${groupHint()||sizeNote()}<form class="form" onsubmit="return false"><fieldset><legend>Setup</legend>${['Find a space where everyone can hear you and sit or stand comfortably.',...new Set(event.setup),'Turn this screen so you can read it. If the group can see it, the large text is for them.'].map((t,i)=>`<label class="check"><input type="checkbox" data-tick="${i}"${ticked.has(i)?' checked':''}> <span>${esc(t)}</span></label>`).join('')}</fieldset></form>${prep()}${tips()}<details><summary>Safety notes</summary><ul>${event.parts.map(a=>`<li>${esc(a.safety)}</li>`).join('')}</ul></details>${nav(false,'We are ready')}`;
@@ -113,7 +128,7 @@ function draw(focus){
   h=`<p class="eyebrow">${event.parts.length>1?`Part ${x.i+1} of ${event.parts.length} · `:''}${esc(x.a.title)} · ${x.a.minutes} minutes</p><h2 tabindex="-1" class="prompt">${esc(x.a.say)}</h2><p class="cue"><strong>Host cue:</strong> Read the line above aloud. ${x.a.scored?'Split into teams now. '+esc(x.a.scoring)+' ':''}If people need it easier: ${esc(x.a.adapt)}</p>${x.a.scored?scoreboard():''}${nav(true,'Start')}`;
  }else if(x.type==='step'){
   left=clocks.has(at)?clocks.get(at):x.s.minutes*60;
-  h=`<p class="eyebrow">${esc(x.a.title)} · Step ${x.j+1} of ${x.a.steps.length}: ${esc(x.s.title)}</p><h2 tabindex="-1" class="prompt">${esc(x.s.prompt)}</h2><div class="cue"><strong>Host cue:</strong> ${cueHtml(x.s.cue)}</div><div class="timer"><span id="clock" role="timer">${fmt(left)}</span><button type="button" id="toggle" data-act="toggle"${left?'':' disabled'}>${left?'Start timer':'Time is up'}</button><button type="button" data-act="more">Add 1 minute</button></div><p id="announce" role="status"></p>${x.a.scored?scoreboard():''}${nav(true,'Next')}`;
+  h=`<p class="eyebrow">${esc(x.a.title)} · Step ${x.j+1} of ${x.a.steps.length}: ${esc(x.s.title)}</p><h2 tabindex="-1" class="prompt">${esc(x.s.prompt)}</h2><div class="cue"><strong>Host cue:</strong> ${cueHtml(x.s.cue)}</div><div class="timer"><span id="clock" role="timer">${fmt(left)}</span><button type="button" id="toggle" data-act="toggle"${left?'':' disabled'}>${left?'Start timer':'Time is up'}</button><button type="button" data-act="more">Add 1 minute</button><label class="check"><input type="checkbox" data-sound${muted?'':' checked'}> <span>Chime when time is up</span></label></div><p id="announce" role="status"></p>${x.a.scored?scoreboard():''}${nav(true,'Next')}`;
  }else{
   const names=teamNames(),top=Math.max(...teams.map(t=>t.score)),win=names.filter((n,i)=>teams[i].score===top);
   const result=scored&&lost&&top===bonus()?'The scores were not kept after this screen was reopened.':!scored||top===0?'Everyone who joined in did this together.':win.length>1?`A tie: ${win.join(' and ')} with ${top} point${top===1?'':'s'} each.`:`${win[0]} finishes ahead with ${top} point${top===1?'':'s'}.`;
@@ -137,7 +152,7 @@ stage.addEventListener('click',e=>{
  else if(act==='back'){at=Math.max(0,at-1);draw(true);history.back();}
  // Rewind to the first screen's history entry, so one Back then leaves the runner.
  else if(act==='restart'){if(restarting)return;if(at>0){restarting=true;history.go(-at);}else restart();}
- else if(act==='toggle'){ticking?stopClock():startClock();clockButton();}
+ else if(act==='toggle'){armSound();ticking?stopClock():startClock();clockButton();}
  else if(act==='more'){const run=!!ticking;stopClock();left+=60;showTime(left);say('');if(run)startClock();clockButton();}
  else if(act==='addteam'||act==='removeteam'){
   if(act==='removeteam'&&!asked&&teams[teams.length-1].score!==bonus()){asked=true;}
@@ -147,7 +162,7 @@ stage.addEventListener('click',e=>{
   (stage.querySelector(`[data-act="${act}"]`)||stage.querySelector('[data-act="addteam"],[data-act="removeteam"]')).focus();
  }
 });
-stage.addEventListener('change',e=>{const i=e.target.dataset.tick;if(i!==undefined)e.target.checked?ticked.add(+i):ticked.delete(+i);});
+stage.addEventListener('change',e=>{if(e.target.dataset.sound!==undefined){muted=!e.target.checked;return;}const i=e.target.dataset.tick;if(i!==undefined)e.target.checked?ticked.add(+i):ticked.delete(+i);});
 // The browser's Back and Forward move between screens of the event instead of leaving it.
 function remember(){try{history.pushState({at,run},'')}catch(e){}}
 function restart(){

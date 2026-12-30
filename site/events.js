@@ -10,7 +10,7 @@ function card(e,f){
 function list(type,noun,plural){
  document.getElementById('fAge').innerHTML=options(PG.ages,'All ages');
  document.getElementById('fPlace').innerHTML=options(PG.places,'Any place');
- filterList({controls:{age:'fAge',place:'fPlace'},items:PG.events.filter(e=>e.type===type),match:agePlace,card,target:document.getElementById('list'),count:document.getElementById('count'),noun,plural,page:12});
+ filterList({controls:{age:'fAge',place:'fPlace',people:'fPeople'},items:PG.events.filter(e=>e.type===type),match:(e,f)=>agePlace(e,f)&&P.fitsPeople(e,f.people),card,target:document.getElementById('list'),count:document.getElementById('count'),noun,plural,page:12});
 }
 window.PGEvents={list,card};
 })();

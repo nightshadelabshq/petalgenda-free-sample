@@ -58,6 +58,9 @@ function pick(activities,criteria,rng=Math.random,avoid=''){
  return good[Math.floor(rng()*good.length)];
 }
 
+// Dropping a children's or teen age filter could put adult material in front of them.
+const grownAge=c=>c.age==='adults'||c.age==='seniors';
+
 // Longest plan found for these criteria, with a repeatable shuffle.
 function fill(activities,c){
  let n=7;const rng=()=>(n=(n*16807)%2147483647)/2147483647;
@@ -72,7 +75,7 @@ function fuller(activities,c,now){
  const supplies=[...new Set(activities.flatMap(a=>a.supplies))].filter(s=>!c.supplies.includes(s));
  const one=supplies.map(s=>[s,fill(activities,{...c,supplies:[...c.supplies,s]})]).filter(x=>x[1]>=goal).sort((x,y)=>y[1]-x[1])[0];
  if(one)out.push({what:'supplies',value:[one[0]]});
- if(c.age&&better({age:''}))out.push({what:'age'});
+ if(grownAge(c)&&better({age:''}))out.push({what:'age'});
  if(c.place&&better({place:''}))out.push({what:'place'});
  if(!out.length){const more=[2,4,6,10].map(n=>c.people+n).find(n=>better({people:n}));if(more)out.push({what:'people',value:more});}
  return out;
@@ -105,7 +108,7 @@ function loosen(activities,c){
  const supplies=[...new Set(activities.flatMap(a=>a.supplies))].filter(s=>!c.supplies.includes(s));
  const need=needed(activities,c,supplies);
  if(need.length)out.push({what:'supplies',value:need});
- if(c.age&&works({age:''}))out.push({what:'age'});
+ if(grownAge(c)&&works({age:''}))out.push({what:'age'});
  if(c.place&&works({place:''}))out.push({what:'place'});
  return out;
 }

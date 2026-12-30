@@ -7,12 +7,15 @@ const dayParts=['Morning','Afternoon','Evening'];
 const adultOnly=['venue','office'],adultAges=['adults','seniors'];
 const host=id=>P.find(PG.hosts,id);
 const bookLink=(h,a,place)=>`book.html?host=${encodeURIComponent(h.id)}&activity=${encodeURIComponent(a.id)}${P.carry({place})}`;
+// A host can be asked for a whole event when they serve one of its ages and one of its places.
+const serves=(h,e)=>e.ages.some(a=>h.ages.includes(a))&&e.places.some(p=>h.places.includes(p));
+const eventLink=(h,e,place)=>`book.html?host=${encodeURIComponent(h.id)}&event=${encodeURIComponent(e.id)}${P.carry({place})}`;
 // `wanted` is the activity (or list of activities) being looked for, so it is not lost on the way to the profile or
 // the booking preview. `place` is the chosen kind of place, if any.
-function card(h,wanted,place){
+function card(h,wanted,place,event){
  const acts=[].concat(wanted||[]).filter(id=>h.activities.includes(id)).map(activity).filter(Boolean);
  const profileLink=`host.html?id=${esc(h.id)}${acts.length?'&amp;activity='+esc(acts[0].id):''}${esc(P.carry({place}))}`;
- return `<li class="card" data-id="${esc(h.id)}"><p class="sample-label">Sample host (fictional)</p><h3><a href="${profileLink}">${esc(h.name)}</a></h3><p>${esc(h.headline)}</p><p class="meta">${esc(h.area)}</p>${chips(h)}<div class="actions">${acts.map(a=>`<a class="button" href="${esc(bookLink(h,a,place))}">Book ${esc(a.title)}</a>`).join('')}<a class="ghost" href="${profileLink}">See profile</a></div></li>`;
+ return `<li class="card" data-id="${esc(h.id)}"><p class="sample-label">Sample host (fictional)</p><h3><a href="${profileLink}">${esc(h.name)}</a></h3><p>${esc(h.headline)}</p><p class="meta">${esc(h.area)}</p>${chips(h)}<div class="actions">${event&&serves(h,event)?`<a class="button" href="${esc(eventLink(h,event,place))}">Book the whole event</a>`:''}${acts.map(a=>`<a class="button" href="${esc(bookLink(h,a,place))}">Book ${esc(a.title)}</a>`).join('')}<a class="ghost" href="${profileLink}">See profile</a></div></li>`;
 }
 // One profile layout for sample hosts and for the sign-up preview.
 function profile(h,opts={}){
@@ -41,5 +44,5 @@ function finder(input,list){
  input.addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault();});
  return run;
 }
-P.hosts={finder,areas,dayParts,adultOnly,adultAges,host,card,profile,checks,checked};
+P.hosts={serves,eventLink,finder,areas,dayParts,adultOnly,adultAges,host,card,profile,checks,checked};
 })();

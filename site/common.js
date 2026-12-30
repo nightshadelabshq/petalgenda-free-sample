@@ -22,7 +22,7 @@ const carry=f=>['age','place'].filter(k=>f&&f[k]).map(k=>`&${k}=${encodeURICompo
 const supplyText=ids=>ids.length?ids.map(s=>name(PG.supplies,s)).join(', '):'No supplies needed';
 function activityCard(a,f){
  const view=`activity.html?id=${esc(a.id)}${esc(carry(f))}`;
- return `<li class="card" data-id="${esc(a.id)}"><h3><a href="${view}">${esc(a.title)}</a></h3><p>${esc(a.summary)}</p><p class="meta">${a.minutes} min · ${a.min}–${a.max} people · ${esc(name(PG.kinds,a.kind))} · ${esc(supplyText(a.supplies))}</p>${chips(a)}<div class="actions"><a class="ghost" href="${view}">See it</a><a class="ghost" href="hosts.html?activity=${esc(a.id)}${esc(carry(f))}">Get a host</a></div></li>`;
+ return `<li class="card" data-id="${esc(a.id)}"><h3><a href="${view}">${esc(a.title)}</a></h3><p>${esc(a.summary)}</p><p class="meta">${a.minutes} min · ${a.min}–${a.max} people · ${esc(name(PG.kinds,a.kind))} · ${esc(supplyText(a.supplies))}</p>${chips(a)}<div class="actions"><a class="button" href="run.html?activity=${esc(a.id)}">Run it now</a><a class="ghost" href="${view}">See it</a><a class="ghost" href="hosts.html?activity=${esc(a.id)}${esc(carry(f))}">Get a host</a></div></li>`;
 }
 // Wire a set of <select>/<input> filters to a list. Keeps the choice in the address so it can be linked.
 function filterList(opts){
@@ -63,10 +63,26 @@ function filterList(opts){
 // An age and a place chosen together must also go together (no adults-only filter at a school).
 const together=f=>!f.age||!f.place||find(PG.places,f.place).ages.includes(f.age);
 const mismatch=f=>`${placeName(f.place)} covers ${find(PG.places,f.place).ages.map(ageName).join(', ')} only, so nothing there is for ${ageName(f.age)}.`;
-// Free activities narrowed to an item's age or place, when it has only one.
-const freeLink=x=>{const q=carry({age:x.ages.length===1?x.ages[0]:'',place:x.places.length===1?x.places[0]:''});return `activities.html${q?'?'+q.slice(1):''}`};
 const agePlace=(x,f)=>together(f)&&(!f.age||x.ages.includes(f.age))&&(!f.place||x.places.includes(f.place));
-window.P={PG,esc,find,name,ageName,placeName,chips,param,options,activity,hostsFor,hostLink,carry,supplyText,activityCard,filterList,agePlace,together,mismatch,freeLink};
+// Everyday words people search for, mapped to the words the catalog uses.
+const SAME={trivia:['quiz','guess'],icebreaker:['name','get to know','introduc'],icebreakers:['name','get to know','introduc'],birthday:['party','parties','birthday'],seated:['seated','sit','chair'],dance:['dance','dancing','music','rhythm'],riddle:['riddle','puzzle','clue']};
+const haystack=a=>[a.title,a.summary,a.say,name(PG.kinds,a.kind),...a.places.map(placeName)].join(' ').toLowerCase();
+// Every typed word must be found, by itself or by an everyday equivalent. "game night" alone means any game.
+const searchHit=(text,q)=>String(q||'').toLowerCase().split(/\s+/).filter(w=>w&&!['game','games','night','activity','activities','a','the','for'].includes(w)).every(w=>(SAME[w]||[w]).some(s=>text.includes(s)));
+const textMatch=(a,q)=>searchHit(haystack(a),q);
+const fitsPeople=(x,n)=>{const p=Math.floor(Number(n));return !(p>0)||(p>=x.min&&p<=x.max)};
+// The free thing on screen that is closest to a paid item: shared ages, places and title words.
+function freePick(x){
+ const words=s=>new Set(String(s).toLowerCase().match(/[a-z]{4,}/g)||[]),want=words(`${x.title} ${x.summary}`);
+ const share=(a,b)=>a.filter(v=>b.includes(v)).length/new Set([...a,...b]).size;
+ const pool=[...PG.events.map(e=>({x:e,href:`run.html?event=${e.id}`})),...PG.activities.map(a=>({x:a,href:`run.html?activity=${a.id}`}))];
+ const rank=c=>{const y=c.x;return (y.ages.some(g=>x.ages.includes(g))&&y.places.some(p=>x.places.includes(p))?10:0)+3*share(y.ages,x.ages)+3*share(y.places,x.places)+[...words(`${y.title} ${y.summary}`)].filter(w=>want.has(w)).length
+  // A quiz should lead to a quiz, a story to a story.
+  +['quiz','puzzle','story','draw','music','mystery'].filter(t=>want.has(t)&&`${y.title} ${y.summary} ${y.kind?name(PG.kinds,y.kind):''}`.toLowerCase().includes(t)).length*6};
+ const best=pool.reduce((a,b)=>rank(b)>rank(a)?b:a);
+ return {href:best.href,title:best.x.title};
+}
+window.P={searchHit,textMatch,fitsPeople,freePick,PG,esc,find,name,ageName,placeName,chips,param,options,activity,hostsFor,hostLink,carry,supplyText,activityCard,filterList,agePlace,together,mismatch};
 })();
 // On phones the menu scrolls sideways; bring the current page into view.
 (function(){const m=document.querySelector('.pg-menu'),a=m&&m.querySelector('[aria-current]');if(a&&m.scrollWidth>m.clientWidth)m.scrollLeft=Math.max(0,a.offsetLeft-m.offsetLeft-20);})();

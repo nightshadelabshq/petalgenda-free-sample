@@ -25,7 +25,9 @@ else{
  document.title=h.name+' | Petalgenda';hero.querySelector('h1').textContent=h.name;
  const wanted=h.activities.includes(param('activity'))&&P.activity(param('activity'));
  const place=h.places.includes(param('place'))?param('place'):'';
- box.innerHTML=(wanted?`<section class="box"><p>You chose <strong>${esc(wanted.title)}</strong>.</p><p class="actions"><a class="button" href="book.html?host=${esc(h.id)}&amp;activity=${esc(wanted.id)}${esc(P.carry({place}))}">Book it with this host</a></p></section>`:'')+H.profile(h,{wanted:wanted?wanted.id:'',place})+'<p class="quiet">This person does not exist. Booking is a preview and is not available yet.</p><p><a class="back" href="hosts.html">Back to all sample hosts</a></p>';
+ const ev=P.find(P.PG.events,param('event'));
+ const whole=ev&&H.serves(h,ev)?`<section class="box"><p>You were looking at <strong>${esc(ev.title)}</strong>.</p><p class="actions"><a class="button" href="${esc(H.eventLink(h,ev,place))}">Book the whole event</a></p></section>`:'';
+ box.innerHTML=whole+(wanted?`<section class="box"><p>You chose <strong>${esc(wanted.title)}</strong>.</p><p class="actions"><a class="button" href="book.html?host=${esc(h.id)}&amp;activity=${esc(wanted.id)}${esc(P.carry({place}))}">Book it with this host</a></p></section>`:'')+H.profile(h,{wanted:wanted?wanted.id:'',place})+'<p class="quiet">This person does not exist. Booking is a preview and is not available yet.</p><p><a class="back" href="hosts.html">Back to all sample hosts</a></p>';
 }
 </script>
 </body>

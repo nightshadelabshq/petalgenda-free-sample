@@ -157,3 +157,7 @@ body.new progress::-moz-progress-bar{background:linear-gradient(90deg,#c9a256,#f
 }
 @media screen and (min-width:480px){body.new .filter-box>summary{display:none}}
 @media screen and (max-width:760px){body.new main .page-hero{padding-top:40px!important;min-height:0;background-size:104px auto}body.new .page-hero .eyebrow{padding-right:100px}}
+
+@media screen and (max-width:760px){.sample{background:linear-gradient(#f7efe2,#efe2cd)!important}}
+@media screen and (max-width:479px){body.new .form{background:linear-gradient(#f8f1e5,#f0e5d2)}}
+.sample details>summary::after{border-color:#7a1f4b!important}

@@ -12,6 +12,8 @@ function load(){
  const parts=ids.map(activity).filter(Boolean);
  if(!parts.length)return null;
  const one=parts.length===1&&!param('parts');
+ const kit=param('kit')&&find(PG.itemKits,param('kit'));
+ if(kit)return {id:'kit:'+kit.id,kit,title:kit.title,summary:parts.map(a=>a.title).join(', then '),setup:parts.map(a=>a.setup),supplies:[...new Set(parts.flatMap(a=>a.supplies))],welcome:'',goodbye:'',parts};
  return {id:'parts:'+parts.map(a=>a.id).join(','),title:one?parts[0].title:'Your quick event',summary:one?parts[0].summary:parts.map(a=>a.title).join(', then '),
   setup:parts.map(a=>a.setup),supplies:[...new Set(parts.flatMap(a=>a.supplies))],welcome:'',goodbye:'',parts};
 }
@@ -23,7 +25,7 @@ if(!event){
 }
 document.title='Run: '+event.title+' | Petalgenda';
 // The label and the highlighted menu item follow what is being run.
-const [label,page]={box:['Host-in-a-box','box.html'],party:['Party kit','party.html'],team:['Team event','team.html']}[event.type]||(param('parts')?['Emergency Button','quick.html']:['Activity','activities.html']);
+const [label,page]={box:['Host-in-a-box','box.html'],party:['Party kit','party.html'],team:['Team event','team.html']}[event.type]||(event.kit?['Item kit','kits.html']:param('parts')?['Emergency Button','quick.html']:['Activity','activities.html']);
 hero.querySelector('.eyebrow').textContent=label;
 const current=document.querySelector('.pg-menu [aria-current]'),link=document.querySelector(`.pg-menu a[href="${page}"]`);
 if(current&&link){current.removeAttribute('aria-current');link.setAttribute('aria-current','page');}
@@ -32,6 +34,8 @@ hero.querySelector('h1').textContent=event.title;hero.querySelector('h1+p').text
 const screens=[{type:'setup'},{type:'welcome'}];
 event.parts.forEach((a,i)=>{screens.push({type:'intro',a,i});a.steps.forEach((s,j)=>screens.push({type:'step',a,i,s,j}));});
 screens.push({type:'finish'});
+if(event.kit)hero.querySelector('h1+p').insertAdjacentHTML('afterend',`<p class="no-print"><a class="back" href="kit.html?id=${esc(event.kit.id)}">Back to the kit</a></p>`);
+
 const scored=event.parts.some(a=>a.scored);
 const total=event.parts.reduce((n,a)=>n+a.minutes,0);
 // Cues often hold the answer; keep it folded away in case the group can see the screen.
@@ -41,7 +45,7 @@ const most=Math.min(...event.parts.map(a=>a.max)),least=Math.max(...event.parts.
 function groupHint(){
  if(people<1)return '';
  const groups=Math.ceil(people/most);
- const hint=people>most?`Split into ${groups} groups of no more than ${Math.ceil(people/groups)}; each group takes up to ${most}.`
+ const hint=people>most?`Split into ${groups} groups of no more than ${Math.ceil(people/groups)}; each group takes up to ${most}.${groups>8?' Each group needs its own leader and a screen or printed sheet.':''}`
   :people<least?`This is written for at least ${least}, so gather a few more if you can.`:'Keep everyone together as one group.';
  return `<p class="group"><strong>Group:</strong> ${people} ${people===1?'person':'people'}. ${hint}</p>`;
 }
@@ -96,10 +100,19 @@ function tips(){return `<details class="tips"><summary>Host tips for every step 
 function teamNames(){const n=teams.map((t,i)=>t.name.trim()||`Team ${i+1}`);return n.map((v,i)=>n.filter(x=>x===v).length>1?`${v} (team ${i+1})`:v);}
 const nav=(back,next)=>`<div class="actions run-nav">${back?'<button type="button" data-act="back">Back</button>':''}<button type="button" class="button" data-act="next">${next}</button></div>`;
 
-// A complete event has its own checklist; its parts may need preparing too.
+// Each setup sentence is shown once, however many parts repeat it.
+function once(seen,text){
+ return (String(text).match(/[^.!?]+[.!?]*/g)||[]).map(s=>s.trim()).filter(s=>{
+  const k=s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  if(!k||k==='nothing to prepare'||k==='no supplies'||seen.has(k))return false;
+  seen.add(k);return true;
+ }).join(' ');
+}
+const seenSetup=new Set(),checklist=event.setup.map(s=>once(seenSetup,s)).filter(Boolean);
+// A complete event has its own checklist; extra notes from its parts stay folded.
 function prep(){
- const extra=event.parts.filter(a=>a.setup&&!event.setup.includes(a.setup));
- return extra.length?`<section class="box"><h3>Prepare each part before you start</h3><ul>${extra.map(a=>`<li><strong>${esc(a.title)}:</strong> ${esc(a.setup)}</li>`).join('')}</ul></section>`:'';
+ const seen=new Set(seenSetup),extra=event.parts.map(a=>[a.title,once(seen,a.setup||'')]).filter(x=>x[1]);
+ return extra.length?`<details><summary>Extra setup notes for each part</summary><ul>${extra.map(([t,s])=>`<li><strong>${esc(t)}:</strong> ${esc(s)}</li>`).join('')}</ul></details>`:'';
 }
 // On the website the finish leads back to where this came from, and on to a host. Screen editions have neither.
 function onward(){
@@ -119,20 +132,21 @@ function draw(focus){
  // Once under way, the heading shrinks so the prompt is in view on a phone.
  document.body.classList.toggle('running',at>0);
  if(at>0&&at<screens.length-1)stayAwake();
+ else if(lock){const held=lock;lock=null;held.release().catch(()=>{});}
  const x=screens[at];let h='';
  if(x.type==='setup'){
-  h=`<h2 tabindex="-1">Get ready</h2><p>About ${total} minutes of activity, plus a few minutes to settle and finish. Tick each line when it is done. You do not need to have hosted before.</p><p><strong>Supplies:</strong> ${esc(supplyText(event.supplies))}</p>${groupHint()||sizeNote()}<form class="form" onsubmit="return false"><fieldset><legend>Setup</legend>${['Find a space where everyone can hear you and sit or stand comfortably.',...new Set(event.setup),'Turn this screen so you can read it. If the group can see it, the large text is for them.'].map((t,i)=>`<label class="check"><input type="checkbox" data-tick="${i}"${ticked.has(i)?' checked':''}> <span>${esc(t)}</span></label>`).join('')}</fieldset></form>${prep()}${tips()}<details><summary>Safety notes</summary><ul>${event.parts.map(a=>`<li>${esc(a.safety)}</li>`).join('')}</ul></details>${nav(false,'We are ready')}`;
+  h=`<h2 tabindex="-1">Get ready</h2><p>About ${total} minutes of activity, plus a few minutes to settle and finish. Tick each line when it is done. You do not need to have hosted before.</p><p><strong>Supplies:</strong> ${esc(supplyText(event.supplies))}</p>${groupHint()||sizeNote()}<form class="form" onsubmit="return false"><fieldset><legend>Setup</legend>${['Find a space where everyone can hear you and sit or stand comfortably.',...checklist,'Turn this screen so you can read it. If the group can see it, the large text is for them.'].map((t,i)=>`<label class="check"><input type="checkbox" data-tick="${i}"${ticked.has(i)?' checked':''}> <span>${esc(t)}</span></label>`).join('')}</fieldset></form>${prep()}${tips()}<details class="safety"><summary>Safety notes</summary><ul>${event.parts.map(a=>`<li>${esc(a.safety)}</li>`).join('')}</ul></details>${nav(false,'We are ready')}`;
  }else if(x.type==='welcome'){
   h=`<p class="eyebrow">Say this</p><h2 tabindex="-1" class="prompt">${esc(event.welcome||`Welcome, everyone. For the next ${total} minutes we are doing something together. Joining in can mean speaking, pointing, listening or passing.`)}</h2><p class="cue"><strong>Host cue:</strong> Smile, go slowly, and wait until people are looking before you press Next.</p>${nav(true,'Next')}`;
  }else if(x.type==='intro'){
   h=`<p class="eyebrow">${event.parts.length>1?`Part ${x.i+1} of ${event.parts.length} · `:''}${esc(x.a.title)} · ${x.a.minutes} minutes</p><h2 tabindex="-1" class="prompt">${esc(x.a.say)}</h2><p class="cue"><strong>Host cue:</strong> Read the line above aloud. ${x.a.scored?'Split into teams now. '+esc(x.a.scoring)+' ':''}If people need it easier: ${esc(x.a.adapt)}</p>${x.a.scored?scoreboard():''}${nav(true,'Start')}`;
  }else if(x.type==='step'){
   left=clocks.has(at)?clocks.get(at):x.s.minutes*60;
-  h=`<p class="eyebrow">${esc(x.a.title)} · Step ${x.j+1} of ${x.a.steps.length}: ${esc(x.s.title)}</p><h2 tabindex="-1" class="prompt">${esc(x.s.prompt)}</h2><div class="cue"><strong>Host cue:</strong> ${cueHtml(x.s.cue)}</div><div class="timer"><span id="clock" role="timer">${fmt(left)}</span><button type="button" id="toggle" data-act="toggle"${left?'':' disabled'}>${left?'Start timer':'Time is up'}</button><button type="button" data-act="more">Add 1 minute</button><label class="check"><input type="checkbox" data-sound${muted?'':' checked'}> <span>Chime when time is up</span></label></div><p id="announce" role="status"></p>${x.a.scored?scoreboard():''}${nav(true,'Next')}`;
+  h=`<p class="eyebrow">${esc(x.a.title)} · Step ${x.j+1} of ${x.a.steps.length}: ${esc(x.s.title)}</p><h2 tabindex="-1" class="prompt">${esc(x.s.prompt)}</h2><div class="cue"><strong>Host cue:</strong> ${cueHtml(x.s.cue)}</div><div class="timer"><span id="clock" role="timer">${fmt(left)}</span><button type="button" id="toggle" data-act="toggle"${left?'':' disabled'}>${left?'Start timer':'Time is up'}</button><button type="button" data-act="more">Add 1 minute</button><label class="check"><input type="checkbox" data-sound${muted?'':' checked'}> <span>Chime when time is up</span></label></div><p id="announce" role="status"></p>${x.a.scored?scoreboard():''}${nav(true,'Next')}${x.i<event.parts.length-1?'<p><button type="button" data-act="skip">Short of time? Skip to the next part</button></p>':''}`;
  }else{
   const names=teamNames(),top=Math.max(...teams.map(t=>t.score)),win=names.filter((n,i)=>teams[i].score===top);
   const result=scored&&lost&&top===bonus()?'The scores were not kept after this screen was reopened.':!scored||top===0?'Everyone who joined in did this together.':win.length>1?`A tie: ${win.join(' and ')} with ${top} point${top===1?'':'s'} each.`:`${win[0]} finishes ahead with ${top} point${top===1?'':'s'}.`;
-  h=`<p class="eyebrow">Finish</p><h2 tabindex="-1" class="prompt">${esc(event.goodbye||'That is our finish. Thank you for joining in. Tell the person next to you one moment you liked.')}</h2><p id="result"><strong>${esc(result)}</strong></p>${scored&&lost&&top!==bonus()?'<p class="quiet">Points from before this screen was reopened are not included.</p>':''}${scored&&!(lost&&top===bonus())?`<ul>${teams.map((t,i)=>`<li>${esc(names[i])}: ${t.score}</li>`).join('')}</ul>`:''}<p class="cue"><strong>Host cue:</strong> Thank people, put chairs and supplies back, and check nothing was left on the floor.</p><div class="actions"><button type="button" data-act="back">Back</button><button type="button" data-act="restart">Run it again</button><a class="button" href="activities.html">Pick another activity</a></div>`;
+  h=`<p class="eyebrow">Finish</p><h2 tabindex="-1" class="prompt">${esc(event.goodbye||'That is our finish. Thank you for joining in. Tell the person next to you one moment you liked.')}</h2><p id="result"><strong>${esc(result)}</strong></p>${scored&&lost&&top!==bonus()?'<p class="quiet">Points from before this screen was reopened are not included.</p>':''}${scored&&top>0&&!(lost&&top===bonus())?`<ul>${teams.map((t,i)=>`<li>${esc(names[i])}: ${t.score}</li>`).join('')}</ul>`:''}<p class="cue"><strong>Host cue:</strong> Thank people, put chairs and supplies back, and check nothing was left on the floor.</p><div class="actions"><button type="button" data-act="back">Back</button><button type="button" data-act="restart">Run it again</button><a class="button" href="activities.html">Pick another activity</a></div>`;
  }
  stage.innerHTML=`<p class="progress"><progress max="${screens.length-1}" value="${at}" aria-label="Progress through the event"></progress></p>${h}`;
  if(x.type==='finish')onward();
@@ -149,6 +163,7 @@ stage.addEventListener('click',e=>{
   stage.querySelector(`[data-team="${i}"] output`).textContent=teams[i].score;return;
  }
  if(act==='next'){at=Math.min(screens.length-1,at+1);remember();draw(true);}
+ else if(act==='skip'){const n=screens.findIndex((s,i)=>i>at&&(s.type==='intro'||s.type==='finish'));if(e.detail<2&&n>0){at=n;remember();draw(true);}}
  else if(act==='back'){at=Math.max(0,at-1);draw(true);history.back();}
  // Rewind to the first screen's history entry, so one Back then leaves the runner.
  else if(act==='restart'){if(restarting)return;if(at>0){restarting=true;history.go(-at);}else restart();}
@@ -164,24 +179,32 @@ stage.addEventListener('click',e=>{
 });
 stage.addEventListener('change',e=>{if(e.target.dataset.sound!==undefined){muted=!e.target.checked;return;}const i=e.target.dataset.tick;if(i!==undefined)e.target.checked?ticked.add(+i):ticked.delete(+i);});
 // The browser's Back and Forward move between screens of the event instead of leaving it.
-function remember(){try{history.pushState({at,run},'')}catch(e){}}
+const snapshot=()=>({at,run,teams,ticked:[...ticked],granted:[...granted]});
+const keep=()=>{try{history.replaceState(snapshot(),'')}catch(e){}};
+function remember(){try{history.pushState(snapshot(),'')}catch(e){}}
 function restart(){
  restarting=false;lost=false;run++;at=0;drawn=null;clocks.clear();ticked.clear();granted.clear();teams.forEach(t=>t.score=0);
- try{history.replaceState({at,run},'')}catch(e){}
+ keep();
  draw(true);
 }
-addEventListener('popstate',e=>{if(restarting){restart();return;}const s=e.state,n=s&&s.run===run?s.at:null;if(Number.isInteger(n)&&n!==at&&screens[n]){at=n;draw(true);}});
+addEventListener('popstate',e=>{if(restarting){restart();return;}const s=e.state,n=s&&s.run===run?s.at:null;if(Number.isInteger(n)&&n!==at&&screens[n]){at=n;draw(true);}if(n!==null)keep();});
 stage.addEventListener('input',e=>{const i=e.target.dataset.name;if(i!==undefined)teams[+i].name=e.target.value||`Team ${+i+1}`;});
+addEventListener('beforeprint',()=>{const d=stage.querySelector('details.safety');if(d)d.open=true;});
 // Leaving in the middle loses the place and the scores, so ask first.
 addEventListener('beforeunload',e=>{if(at>0&&at<screens.length-1){e.preventDefault();e.returnValue='';}});
 // Skip to content moves focus without adding a history entry, which would swallow one press of Back.
 document.querySelector('.skip')?.addEventListener('click',e=>{e.preventDefault();const m=document.getElementById('main');m.tabIndex=-1;m.focus();m.scrollIntoView();});
-// A reload returns to the same screen. Only the screen number is kept, so scores, ticks and timers start again.
+// A reload returns to the same screen with its scores, names and ticks. Timers start again.
 const saved=history.state;
-if(saved&&Number.isInteger(saved.at)&&screens[saved.at]){at=saved.at;run=saved.run||0;lost=at>0;}
-try{history.replaceState({at,run},'')}catch(e){}
+if(saved&&Number.isInteger(saved.at)&&screens[saved.at]){
+ at=saved.at;run=saved.run||0;lost=at>0&&!saved.teams;
+ if(saved.teams){teams=saved.teams;(saved.ticked||[]).forEach(i=>ticked.add(i));(saved.granted||[]).forEach(i=>granted.add(i));}
+}
 // Starting points of the parts already reached are given again.
 screens.slice(0,at+1).forEach(x=>{if(x.type==='intro')grant(x);});
+keep();
 draw(false);
-if(at>0)stage.insertAdjacentHTML('afterbegin','<p class="quiet" role="status">This screen was reopened. You are in the same place; scores, team names, added teams, setup ticks and timers have started again.</p>');
+// Scores, names and ticks are written back after any change.
+['click','change','input'].forEach(e=>stage.addEventListener(e,()=>{if(!restarting)keep();}));
+if(at>0)stage.insertAdjacentHTML('afterbegin','<p class="quiet" role="status">This screen was reopened. You are in the same place; timers have started again.</p>');
 })();

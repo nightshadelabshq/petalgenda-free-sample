@@ -27,7 +27,7 @@ function body(s){
  if(s.type==='lines')return `<ul class="print-lines">${li(s.items)}</ul>`;
  return `<ul class="print-${s.type==='grid'?'grid':'cards'}" style="--cols:${Number(s.cols)||2}">${li(s.items)}</ul>`;
 }
-if(!k||!k.free){hero.querySelector('.eyebrow').textContent=k?'Printable kit':'Printable pages';hero.querySelector('h1').textContent='Not available';box.innerHTML='<p>These printable pages are not available.</p><p><a class="back" href="kits.html">Browse all kits</a></p>';}
+if(!k||!k.free){hero.querySelector('.eyebrow').textContent=k?'Printable kit':'Printable pages';hero.querySelector('h1').textContent='Not available';box.innerHTML=k?`<p>Buying is not available yet, so these pages cannot be opened.</p><p><a class="back" href="kit.html?id=${encodeURIComponent(k.id)}">See what this kit prints</a></p>`:'<p>These printable pages are not available.</p><p><a class="back" href="kits.html">Browse all kits</a></p>';}
 else{
  document.title=k.title+' | Petalgenda';
  hero.querySelector('h1').textContent=k.title;hero.querySelector('h1+p').textContent=k.summary;

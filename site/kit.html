@@ -33,7 +33,7 @@ else{
   :`<div class="two"><section class="box"><h2>What is in the box</h2>${list(k.inBox)}</section><section class="box"><h2>What you supply</h2>${list(k.youSupply)}</section></div>
    <h2>Activities it uses</h2><ul class="cards">${k.uses.map(activity).filter(Boolean).map(activityCard).join('')}</ul>`;
  box.innerHTML=`${chips(k)}<div class="two"><section class="box" aria-labelledby="self"><h2 id="self">Run it yourself</h2>${self}</section>
- <section class="box" aria-labelledby="hosted"><h2 id="hosted">Get a host</h2><p>Browse sample hosts. Booking is a preview and is not available yet.</p><p class="actions"><a class="button" href="${esc(hostLink(k))}">Get a host</a></p></section></div>
+ <section class="box" aria-labelledby="hosted"><h2 id="hosted">Get a host</h2><p>Browse sample hosts. Booking is a preview and is not available yet.</p><p class="actions"><a class="button" href="${esc(hostLink(k))}&amp;for=${esc(k.id)}">Get a host</a></p></section></div>
  ${body}<p class="quiet">Sample content; not yet tested with live groups.</p><p><a href="kits.html">All kits</a></p>`;
 }
 </script>

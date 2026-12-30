@@ -44,12 +44,15 @@ $('fAge').addEventListener('change',()=>{anyAge=[];noteAny();});
 $('fPlace').addEventListener('change',()=>{anyPlace=[];noteAny();});
 $('clearFilters').addEventListener('click',()=>{anyAge=[];anyPlace=[];noteAny();});
 noteAny();
+// Coming from a pack, kit or event: keep its name in view.
+const from=P.param('for'),item=from&&[...PG.events,...PG.packs,...PG.printKits,...PG.itemKits].find(x=>x.id===from);
+if(item){const n=document.createElement('p');n.innerHTML=`Looking for a host for <strong>${P.esc(item.title)}</strong>. These sample hosts serve the same ages or places. Booking is per activity: open a profile to choose one.`;$('list').before(n);}
 // With an activity chosen, the age and place must also be ones that activity suits.
 const together=f=>!f.age||!f.place||PG.places.find(p=>p.id===f.place).ages.includes(f.age);
 const suits=(x,f)=>together(f)&&agePlace(x,f)&&(!anyAge.length||x.ages.some(a=>anyAge.includes(a)))&&(!anyPlace.length||x.places.some(p=>anyPlace.includes(p)));
-filterList({keep:()=>({...(anyAge.length?{ages:anyAge.join(',')}:{}),...(anyPlace.length?{places:anyPlace.join(',')}:{})}),controls:{activity:'fActivity',age:'fAge',place:'fPlace',area:'fArea'},items:PG.hosts,
+filterList({keep:()=>({...(item?{for:item.id}:{}),...(anyAge.length?{ages:anyAge.join(',')}:{}),...(anyPlace.length?{places:anyPlace.join(',')}:{})}),controls:{activity:'fActivity',age:'fAge',place:'fPlace',area:'fArea'},items:PG.hosts,
  match:(h,f)=>suits(h,f)&&(!f.activity||(h.activities.includes(f.activity)&&suits(P.activity(f.activity)||h,f)))&&(!f.area||h.area===f.area),
- card:H.card,target:$('list'),count:$('count'),noun:'sample host'});
+ card:h=>H.card(h,$('fActivity').value),target:$('list'),count:$('count'),noun:'sample host'});
 </script>
 </body>
 </html>

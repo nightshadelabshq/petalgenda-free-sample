@@ -23,7 +23,8 @@ if(!h){hero.querySelector('h1').textContent='Host not found';hero.querySelector(
  box.innerHTML='<p>That link does not match a sample host.</p><p><a href="hosts.html">Browse all sample hosts</a></p>';}
 else{
  document.title=h.name+' | Petalgenda';hero.querySelector('h1').textContent=h.name;
- box.innerHTML=H.profile(h)+'<p class="quiet">This person does not exist. Booking is a preview and is not available yet.</p><p><a href="hosts.html">Back to all sample hosts</a></p>';
+ const wanted=h.activities.includes(param('activity'))&&P.activity(param('activity'));
+ box.innerHTML=(wanted?`<section class="box"><p>You chose <strong>${esc(wanted.title)}</strong>.</p><p class="actions"><a class="button" href="book.html?host=${esc(h.id)}&amp;activity=${esc(wanted.id)}">Book it with this host</a></p></section>`:'')+H.profile(h,{wanted:wanted?wanted.id:''})+'<p class="quiet">This person does not exist. Booking is a preview and is not available yet.</p><p><a href="hosts.html">Back to all sample hosts</a></p>';
 }
 </script>
 </body>

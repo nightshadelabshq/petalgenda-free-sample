@@ -48,7 +48,7 @@ else{
   else if(!Number.isInteger(size)||size<a.min||size>a.max)bad=`Enter a group size from ${a.min} to ${a.max}.`;
   else if(!part)bad='Choose a time of day.';
   $('error').textContent=bad;
-  $('preview').innerHTML=bad?'':`<section class="box request" aria-labelledby="rq"><h2 id="rq">Request preview (not sent)</h2><dl><dt>Host</dt><dd>${esc(h.name)} (fictional sample)</dd><dt>Activity</dt><dd>${esc(a.title)}</dd><dt>Place</dt><dd>${esc(placeName(place))}</dd><dt>Group size</dt><dd>${size} people</dd><dt>Preferred time</dt><dd>${esc(part)}</dd></dl></section>`;
+  $('preview').innerHTML=bad?'':`<section class="box request" aria-labelledby="rq"><h2 id="rq">Request preview (not sent)</h2><dl><dt>Host</dt><dd>${esc(h.name)} (fictional sample)</dd><dt>Activity</dt><dd>${esc(a.title)}</dd><dt>Place</dt><dd>${esc(placeName(place))}</dd><dt>Group size</dt><dd>${size} people</dd><dt>Preferred time</dt><dd>${esc(part)}</dd></dl><p>Booking is not open yet. You can run this one yourself today.</p><p class="actions"><a class="button" href="run.html?activity=${esc(a.id)}&amp;people=${size}">Run it yourself now</a><a class="ghost" href="activities.html">Back to activities</a></p></section>`;
  });
 }
 </script>

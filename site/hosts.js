@@ -39,7 +39,8 @@ function finder(input,list){
  const none=document.createElement('p');none.className='no-results';none.setAttribute('role','status');list.append(none);
  const run=()=>{const q=input.value.trim().toLowerCase();let shown=0;
   for(const l of list.querySelectorAll('label')){const miss=!!q&&!l.textContent.toLowerCase().includes(q);l.classList.toggle('no-match',miss);if(!miss&&!l.hidden)shown++;}
-  none.textContent=q&&!shown?'No activity matches that word. Try another, or clear the search box.':'';};
+  const fits=list.querySelector('label:not([hidden])');
+  none.textContent=!fits?'No activity fits those ages and places together. Change the ages or places.':q&&!shown?'No activity matches that word. Try another, or clear the search box.':'';};
  input.addEventListener('input',run);
  input.addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault();});
  return run;

@@ -55,7 +55,7 @@ function sizeNote(){
  return `<p class="group"><strong>Group size:</strong> ${least<=most?`written for ${least} to ${most} people. With more, split into groups of up to ${most}.`:`split into groups of up to ${most} people.`}</p>`;
 }
 const cueHtml=c=>{const m=/\b(Answers?\b[^.:]{0,20}:|(?:Read|Hold) the answers:|Play in order:|Reveal in order:|Secret rule\b)/.exec(c);return m?`${esc(c.slice(0,m.index))}<details class="answer"><summary>Show answer</summary>${esc(c.slice(m.index))}</details>`:esc(c);};
-let run=0,lost=false,restarting=false,at=0,teams=[{name:'Team 1',score:0},{name:'Team 2',score:0}],MAX_TEAMS=8,asked=false,left=0,ends=0,ticking=null,drawn=null;
+let run=0,lost=false,restarting=false,at=0,depth=0,from=null,teams=[{name:'Team 1',score:0},{name:'Team 2',score:0}],MAX_TEAMS=8,asked=false,left=0,ends=0,ticking=null,drawn=null;
 // Kept in memory only, so going back does not reset a step's timer or the setup ticks.
 const clocks=new Map(),ticked=new Set(),granted=new Set();
 // Some games start every team with points; give them once, when that part begins.
@@ -162,11 +162,12 @@ stage.addEventListener('click',e=>{
   const i=+(b.dataset.add??b.dataset.sub);teams[i].score=Math.max(0,teams[i].score+(b.dataset.add!==undefined?1:-1)*(+b.dataset.by||1));
   stage.querySelector(`[data-team="${i}"] output`).textContent=teams[i].score;return;
  }
- if(act==='next'){at=Math.min(screens.length-1,at+1);remember();draw(true);}
- else if(act==='skip'){const n=screens.findIndex((s,i)=>i>at&&(s.type==='intro'||s.type==='finish'));if(e.detail<2&&n>0){at=n;remember();draw(true);}}
- else if(act==='back'){at=Math.max(0,at-1);draw(true);history.back();}
+ if(act==='next'){const was=at;at=Math.min(screens.length-1,at+1);remember(was);draw(true);}
+ else if(act==='skip'){const n=screens.findIndex((s,i)=>i>at&&(s.type==='intro'||s.type==='finish'));if(e.detail<2&&n>0){const was=at;at=n;remember(was);draw(true);}}
+ // Back returns to the screen shown before this one, which after a skip is not the neighbouring one.
+ else if(act==='back'){at=from??Math.max(0,at-1);draw(true);if(depth>0)history.back();else keep();}
  // Rewind to the first screen's history entry, so one Back then leaves the runner.
- else if(act==='restart'){if(restarting)return;if(at>0){restarting=true;history.go(-at);}else restart();}
+ else if(act==='restart'){if(restarting)return;if(depth>0){restarting=true;history.go(-depth);}else restart();}
  else if(act==='toggle'){armSound();ticking?stopClock():startClock();clockButton();}
  else if(act==='more'){const run=!!ticking;stopClock();left+=60;showTime(left);say('');if(run)startClock();clockButton();}
  else if(act==='addteam'||act==='removeteam'){
@@ -179,15 +180,15 @@ stage.addEventListener('click',e=>{
 });
 stage.addEventListener('change',e=>{if(e.target.dataset.sound!==undefined){muted=!e.target.checked;return;}const i=e.target.dataset.tick;if(i!==undefined)e.target.checked?ticked.add(+i):ticked.delete(+i);});
 // The browser's Back and Forward move between screens of the event instead of leaving it.
-const snapshot=()=>({at,run,teams,ticked:[...ticked],granted:[...granted]});
+const snapshot=()=>({at,depth,from,run,teams,ticked:[...ticked],granted:[...granted]});
 const keep=()=>{try{history.replaceState(snapshot(),'')}catch(e){}};
-function remember(){try{history.pushState(snapshot(),'')}catch(e){}}
+function remember(was){from=was;depth++;try{history.pushState(snapshot(),'')}catch(e){}}
 function restart(){
- restarting=false;lost=false;run++;at=0;drawn=null;clocks.clear();ticked.clear();granted.clear();teams.forEach(t=>t.score=0);
+ restarting=false;lost=false;run++;at=0;depth=0;from=null;drawn=null;clocks.clear();ticked.clear();granted.clear();teams.forEach(t=>t.score=0);
  keep();
  draw(true);
 }
-addEventListener('popstate',e=>{if(restarting){restart();return;}const s=e.state,n=s&&s.run===run?s.at:null;if(Number.isInteger(n)&&n!==at&&screens[n]){at=n;draw(true);}if(n!==null)keep();});
+addEventListener('popstate',e=>{if(restarting){restart();return;}const s=e.state,n=s&&s.run===run?s.at:null;if(n!==null){depth=s.depth??n;from=s.from??null;}if(Number.isInteger(n)&&n!==at&&screens[n]){at=n;draw(true);}if(n!==null)keep();});
 stage.addEventListener('input',e=>{const i=e.target.dataset.name;if(i!==undefined)teams[+i].name=e.target.value||`Team ${+i+1}`;});
 addEventListener('beforeprint',()=>{const d=stage.querySelector('details.safety');if(d)d.open=true;});
 // Leaving in the middle loses the place and the scores, so ask first.
@@ -197,7 +198,7 @@ document.querySelector('.skip')?.addEventListener('click',e=>{e.preventDefault()
 // A reload returns to the same screen with its scores, names and ticks. Timers start again.
 const saved=history.state;
 if(saved&&Number.isInteger(saved.at)&&screens[saved.at]){
- at=saved.at;run=saved.run||0;lost=at>0&&!saved.teams;
+ at=saved.at;depth=saved.depth??at;from=saved.from??null;run=saved.run||0;lost=at>0&&!saved.teams;
  if(saved.teams){teams=saved.teams;(saved.ticked||[]).forEach(i=>ticked.add(i));(saved.granted||[]).forEach(i=>granted.add(i));}
 }
 // Starting points of the parts already reached are given again.

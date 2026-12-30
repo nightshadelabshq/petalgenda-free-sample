@@ -12,3 +12,5 @@
 .card .sample-label{align-self:flex-start}
 .form .picker{max-height:20rem;overflow:auto;padding:6px;border:1px solid #7a1f4b55;border-radius:10px}
 .form .picker label.no-match,.form .picker label[hidden]{display:none}
+.picked:empty{display:none}.picked{margin:6px 0;overflow-wrap:anywhere}
+.skip-list:not(:focus){position:absolute;left:-2000px}

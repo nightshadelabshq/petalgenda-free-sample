@@ -6,7 +6,8 @@ body{background:radial-gradient(120% 60% at 75% 0,#2d1122 0,transparent 60%),rad
 body>main{flex:1 0 auto;width:100%}
 h1,h2,h3{font-family:var(--serif)!important;font-weight:400!important;letter-spacing:-.01em!important}
 h4,label,legend,button,summary,.button{font-family:var(--serif)!important}
-.skip{position:absolute}
+.skip{position:absolute;left:-2000px}
+.skip:focus{left:10px;top:10px;z-index:9;background:var(--cream);color:var(--ink)!important;padding:8px 12px}
 .top-bar{position:relative;z-index:3;border-bottom:1px solid #d6b36a80;background:#10080d;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 26px;padding:10px clamp(16px,5vw,64px)}
 .wordmark{display:flex;align-items:center;gap:10px;color:var(--gold)!important;text-decoration:none}
 .wordmark img{width:44px;height:44px;display:block}
@@ -161,3 +162,5 @@ body.new progress::-moz-progress-bar{background:linear-gradient(90deg,#c9a256,#f
 @media screen and (max-width:760px){.sample{background:linear-gradient(#f7efe2,#efe2cd)!important}}
 @media screen and (max-width:479px){body.new .form{background:linear-gradient(#f8f1e5,#f0e5d2)}}
 .sample details>summary::after{border-color:#7a1f4b!important}
+/* The site header is for the screen. Without this, pages that do not load shop.css print a page-sized logo. */
+@media print{.top-bar,.skip{display:none!important}}

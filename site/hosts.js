@@ -36,10 +36,19 @@ document.addEventListener('click',e=>{
 });
 // The search box hides rows; it never changes what is ticked.
 function finder(input,list){
+ // Ticked boxes are scattered through a long list, so name them above it. Keyboard users can jump past the list.
+ const picked=document.createElement('p');picked.className='picked';picked.setAttribute('role','status');
+ const skip=document.createElement('button');skip.type='button';skip.className='skip-list';skip.textContent='Skip past the activity list';
+ list.before(picked,skip);
+ const sum=()=>{const on=[...list.querySelectorAll('input:checked')].map(i=>i.parentElement.textContent);
+  const text=on.length?`${on.length} chosen: ${on.join(', ')}`:'';if(picked.textContent!==text)picked.textContent=text;};
+ list.addEventListener('change',sum);
+ skip.addEventListener('click',()=>{const next=[...list.closest('form').querySelectorAll('input,select,textarea,button')].find(el=>!el.disabled&&list.compareDocumentPosition(el)===Node.DOCUMENT_POSITION_FOLLOWING);if(next)next.focus();});
  const none=document.createElement('p');none.className='no-results';none.setAttribute('role','status');list.append(none);
  const run=()=>{const q=input.value.trim().toLowerCase();let shown=0;
   for(const l of list.querySelectorAll('label')){const miss=!!q&&!l.textContent.toLowerCase().includes(q);l.classList.toggle('no-match',miss);if(!miss&&!l.hidden)shown++;}
   const fits=list.querySelector('label:not([hidden])');
+  sum();
   none.textContent=!fits?'No activity fits those ages and places together. Change the ages or places.':q&&!shown?'No activity matches that word. Try another, or clear the search box.':'';};
  input.addEventListener('input',run);
  input.addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault();});

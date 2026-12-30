@@ -24,17 +24,25 @@ function filterList(opts){
  const {controls,items,match,card,target,count,noun}=opts;
  const els=Object.entries(controls).map(([k,id])=>[k,document.getElementById(id)]);
  for(const [k,el] of els){const v=param(k);if(v!==null){el.value=v;if(el.tagName==='SELECT'&&el.selectedIndex<0)el.selectedIndex=0;}}
+ let limit=opts.page||0,more=null;
+ if(opts.page){
+  more=document.createElement('button');more.type='button';more.id='showMore';more.className='ghost';target.after(more);
+  more.addEventListener('click',()=>{const from=limit;limit+=opts.page;draw();const next=target.children[from];if(next)next.querySelector('a').focus({preventScroll:true});});
+ }
  function draw(){
   const f=Object.fromEntries(els.map(([k,el])=>[k,el.value.trim()]));
   const shown=items.filter(x=>match(x,f));
-  target.innerHTML=shown.length?shown.map(card).join(''):'<li class="empty">Nothing matches yet. Clear a filter to see more.</li>';
+  const first=opts.page?shown.slice(0,limit):shown;
+  if(more){more.hidden=shown.length<=first.length;more.textContent=`Show ${Math.min(opts.page,shown.length-first.length)} more (${first.length} of ${shown.length} shown)`;}
+  target.innerHTML=shown.length?first.map(card).join(''):'<li class="empty">Nothing matches yet. Clear a filter to see more.</li>';
   count.textContent=`${shown.length} ${shown.length===1?noun:(opts.plural||noun+'s')}`;
   const q=new URLSearchParams([...Object.entries(f).filter(([,v])=>v),...Object.entries(opts.keep?opts.keep(f):{})]);
   try{history.replaceState(null,'',q.toString()?'?'+q:location.pathname)}catch(e){}
  }
- for(const [,el] of els)el.addEventListener(el.tagName==='SELECT'?'change':'input',draw);
+ const fresh=()=>{limit=opts.page||0;draw()};
+ for(const [,el] of els)el.addEventListener(el.tagName==='SELECT'?'change':'input',fresh);
  const clear=document.getElementById('clearFilters');
- if(clear)clear.addEventListener('click',()=>{for(const [,el] of els)el.value='';draw()});
+ if(clear)clear.addEventListener('click',()=>{for(const [,el] of els)el.value='';fresh()});
  draw();return draw;
 }
 const agePlace=(x,f)=>(!f.age||x.ages.includes(f.age))&&(!f.place||x.places.includes(f.place));

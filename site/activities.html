@@ -34,7 +34,7 @@ document.getElementById('fPlace').innerHTML=options(PG.places,'Any place');
 document.getElementById('fKind').innerHTML=options(PG.kinds,'Any kind');
 filterList({controls:{age:'fAge',place:'fPlace',kind:'fKind',time:'fTime',supply:'fSupply',q:'fText'},items:[...PG.activities].sort((a,b)=>a.title.localeCompare(b.title)),
  match:(a,f)=>agePlace(a,f)&&(!f.kind||a.kind===f.kind)&&(!f.time||a.minutes<=+f.time)&&(f.supply!=='none'||!a.supplies.length)&&(!f.q||(a.title+' '+a.summary).toLowerCase().includes(f.q.toLowerCase())),
- card:activityCard,target:document.getElementById('list'),count:document.getElementById('count'),noun:'activity',plural:'activities'});
+ card:activityCard,target:document.getElementById('list'),count:document.getElementById('count'),noun:'activity',plural:'activities',page:24});
 </script>
 </body>
 </html>

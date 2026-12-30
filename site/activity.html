@@ -30,6 +30,9 @@ else{
  <h2>Before you start</h2><p><strong>Supplies:</strong> ${esc(supplyText(a.supplies))}</p><p><strong>Set up:</strong> ${esc(a.setup)}</p><p><strong>Make it fit:</strong> ${esc(a.adapt)}</p><p><strong>Safety:</strong> ${esc(a.safety)}</p>
  <h2>How it goes</h2><ol>${a.steps.map(s=>`<li><strong>${esc(s.title)}</strong> · ${s.minutes} min</li>`).join('')}</ol>
  <p class="quiet">Sample content; not yet tested with live groups.</p>`;
+ const events=PG.events.filter(e=>e.parts.includes(a.id)),kits=PG.itemKits.filter(k=>k.uses.includes(a.id));
+ const links=[...events.map(e=>`<li><a href="run.html?event=${esc(e.id)}">${esc(e.title)}</a> · ${e.type==='box'?'complete event':e.type==='team'?'team event':'party kit'}, runs on screen</li>`),...kits.map(k=>`<li><a href="kit.html?id=${esc(k.id)}">${esc(k.title)}</a> · item kit</li>`)];
+ if(links.length)box.insertAdjacentHTML('beforeend',`<h2>Also part of</h2><ul>${links.join('')}</ul>`);
  const near=PG.activities.filter(x=>x.id!==a.id&&x.places.some(p=>a.places.includes(p))&&x.ages.some(g=>a.ages.includes(g))).sort((x,y)=>(y.kind===a.kind)-(x.kind===a.kind)).slice(0,3);
  box.insertAdjacentHTML('beforeend',`<h2>You might also like</h2><ul class="cards">${near.map(activityCard).join('')}</ul>`);
 }

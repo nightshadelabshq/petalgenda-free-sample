@@ -48,7 +48,7 @@ const suits=(x,f)=>agePlace(x,f)&&(!anyAge.length||x.ages.some(a=>anyAge.include
 // With an activity chosen, the age and place must also be ones that activity suits.
 const match=(h,f)=>suits(h,f)&&(!f.activity||(h.activities.includes(f.activity)&&suits(P.activity(f.activity)||h,f)))&&(!f.area||h.area===f.area);
 const from=P.param('for');
-let item=from&&[...PG.events,...PG.packs,...PG.printKits,...PG.itemKits].find(x=>x.id===from);
+let item=from&&[...PG.events,...PG.packs,...PG.printKits,...PG.itemKits,{id:'ready-to-run-01',title:'Ready-to-Run Activity Pack 01'}].find(x=>x.id===from);
 // "Get a host" can ask for an age or place that the activity suits but no sample host covers. Say what is dropped.
 const known=(k,list)=>list.some(x=>x.id===P.param(k))?P.param(k):'';
 const asked={activity:known('activity',PG.activities),age:known('age',PG.ages),place:known('place',PG.places),area:''};
@@ -65,18 +65,23 @@ if(wanted&&(asked.age||asked.place)&&suits(wanted,asked)&&!PG.hosts.some(h=>matc
   $('list').before(dropped);
  }
 }
+// Hosts who already list some of the item's activities come first; the rest say so.
+const partsOf=x=>x?x.parts||x.uses||[]:[];
+const wantedParts=partsOf(item),listedCount=h=>wantedParts.filter(id=>h.activities.includes(id)).length;
+const hostCard=(h,f)=>{const want=partsOf(item),html=H.card(h,f.activity||want,f.place);
+ return !f.activity&&want.length&&!listedCount(h)?html.replace('<div class="actions">','<p class="quiet">Does not list any of its activities yet.</p><div class="actions">'):html;};
 // Coming from a pack, kit or event: keep its name in view until the filters move away from it.
 let forNote=null;
 if(item){forNote=document.createElement('p');
  const both=!dropped&&(anyAge.length||asked.age)&&(anyPlace.length||asked.place);
- forNote.innerHTML=`Looking for a host for <strong>${P.esc(item.title)}</strong>. ${both?'These sample hosts serve at least one of its ages and at least one of its places. ':''}Booking is per activity: open a profile to choose one.`;$('list').before(forNote);}
+ forNote.innerHTML=`Looking for a host for <strong>${P.esc(item.title)}</strong>. ${both?'These sample hosts serve at least one of its ages and at least one of its places. ':''}${partsOf(item).length?'Hosts who list its activities come first. ':''}Booking is per activity: open a profile to choose one.`;$('list').before(forNote);}
 function forget(){if(forNote)forNote.remove();forNote=item=null;}
 function undrop(){if(dropped)dropped.remove();dropped=null;}
 for(const id of ['fAge','fPlace'])$(id).addEventListener('change',()=>{forget();undrop();});
 $('fActivity').addEventListener('change',undrop);
 $('clearFilters').addEventListener('click',()=>{forget();undrop();});
-filterList({keep:()=>({...(item?{for:item.id}:{}),...(anyAge.length?{ages:anyAge.join(',')}:{}),...(anyPlace.length?{places:anyPlace.join(',')}:{})}),controls:{activity:'fActivity',age:'fAge',place:'fPlace',area:'fArea'},items:PG.hosts,
- match,card:(h,f)=>H.card(h,f.activity,f.place),target:$('list'),count:$('count'),noun:'sample host',page:12});
+filterList({keep:()=>({...(item?{for:item.id}:{}),...(anyAge.length?{ages:anyAge.join(',')}:{}),...(anyPlace.length?{places:anyPlace.join(',')}:{})}),controls:{activity:'fActivity',age:'fAge',place:'fPlace',area:'fArea'},items:[...PG.hosts].sort((a,b)=>listedCount(b)-listedCount(a)),
+ match,card:hostCard,target:$('list'),count:$('count'),noun:'sample host',page:12});
 </script>
 </body>
 </html>

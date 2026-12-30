@@ -7,7 +7,7 @@ const stage=document.getElementById('stage'),hero=document.querySelector('.page-
 
 function load(){
  const ev=param('event')&&find(PG.events,param('event'));
- if(ev)return {id:'event:'+ev.id,title:ev.title,summary:ev.summary,setup:ev.setup,supplies:ev.supplies,welcome:ev.welcome,goodbye:ev.goodbye,parts:ev.parts.map(activity).filter(Boolean)};
+ if(ev)return {id:'event:'+ev.id,type:ev.type,title:ev.title,summary:ev.summary,setup:ev.setup,supplies:ev.supplies,welcome:ev.welcome,goodbye:ev.goodbye,parts:ev.parts.map(activity).filter(Boolean)};
  const ids=(param('parts')||param('activity')||'').split(',').slice(0,8);
  const parts=ids.map(activity).filter(Boolean);
  if(!parts.length)return null;
@@ -22,6 +22,11 @@ if(!event){
  return;
 }
 document.title='Run: '+event.title+' | Petalgenda';
+// The label and the highlighted menu item follow what is being run.
+const [label,page]={box:['Host-in-a-box','box.html'],party:['Party kit','party.html'],team:['Team event','team.html']}[event.type]||(param('parts')?['Emergency Button','quick.html']:['Activity','activities.html']);
+hero.querySelector('.eyebrow').textContent=label;
+const current=document.querySelector('.pg-menu [aria-current]'),link=document.querySelector(`.pg-menu a[href="${page}"]`);
+if(current&&link){current.removeAttribute('aria-current');link.setAttribute('aria-current','page');}
 hero.querySelector('h1').textContent=event.title;hero.querySelector('h1+p').textContent=event.summary;
 
 const screens=[{type:'setup'},{type:'welcome'}];
@@ -41,7 +46,7 @@ function groupHint(){
  return `<p class="group"><strong>Group:</strong> ${people} ${people===1?'person':'people'}. ${hint}</p>`;
 }
 const cueHtml=c=>{const m=/Answers?:/.exec(c);return m?`${esc(c.slice(0,m.index))}<details class="answer"><summary>Show answer</summary>${esc(c.slice(m.index))}</details>`:esc(c);};
-let run=0,restarting=false,at=0,teams=[{name:'Team 1',score:0},{name:'Team 2',score:0}],MAX_TEAMS=8,asked=false,left=0,ends=0,ticking=null,drawn=null;
+let run=0,lost=false,restarting=false,at=0,teams=[{name:'Team 1',score:0},{name:'Team 2',score:0}],MAX_TEAMS=8,asked=false,left=0,ends=0,ticking=null,drawn=null;
 // Kept in memory only, so going back does not reset a step's timer or the setup ticks.
 const clocks=new Map(),ticked=new Set(),granted=new Set();
 // Some games start every team with points; give them once, when that part begins.
@@ -94,8 +99,8 @@ function draw(focus){
   h=`<p class="eyebrow">${esc(x.a.title)} · Step ${x.j+1} of ${x.a.steps.length}: ${esc(x.s.title)}</p><h2 tabindex="-1" class="prompt">${esc(x.s.prompt)}</h2><div class="cue"><strong>Host cue:</strong> ${cueHtml(x.s.cue)}</div><div class="timer"><span id="clock" role="timer">${fmt(left)}</span><button type="button" id="toggle" data-act="toggle"${left?'':' disabled'}>${left?'Start timer':'Time is up'}</button><button type="button" data-act="more">Add 1 minute</button></div><p id="announce" role="status"></p>${x.a.scored?scoreboard():''}${nav(true,'Next')}`;
  }else{
   const names=teamNames(),top=Math.max(...teams.map(t=>t.score)),win=names.filter((n,i)=>teams[i].score===top);
-  const result=!scored||top===0?'Everyone who joined in did this together.':win.length>1?`A tie: ${win.join(' and ')} with ${top} point${top===1?'':'s'} each.`:`${win[0]} finishes ahead with ${top} point${top===1?'':'s'}.`;
-  h=`<p class="eyebrow">Finish</p><h2 tabindex="-1" class="prompt">${esc(event.goodbye||'That is our finish. Thank you for joining in. Tell the person next to you one moment you liked.')}</h2><p id="result"><strong>${esc(result)}</strong></p>${scored?`<ul>${teams.map((t,i)=>`<li>${esc(names[i])}: ${t.score}</li>`).join('')}</ul>`:''}<p class="cue"><strong>Host cue:</strong> Thank people, put chairs and supplies back, and check nothing was left on the floor.</p><div class="actions"><button type="button" data-act="back">Back</button><button type="button" data-act="restart">Run it again</button><a class="button" href="activities.html">Pick another activity</a></div>`;
+  const result=scored&&lost&&top===bonus()?'The scores were not kept after this screen was reopened.':!scored||top===0?'Everyone who joined in did this together.':win.length>1?`A tie: ${win.join(' and ')} with ${top} point${top===1?'':'s'} each.`:`${win[0]} finishes ahead with ${top} point${top===1?'':'s'}.`;
+  h=`<p class="eyebrow">Finish</p><h2 tabindex="-1" class="prompt">${esc(event.goodbye||'That is our finish. Thank you for joining in. Tell the person next to you one moment you liked.')}</h2><p id="result"><strong>${esc(result)}</strong></p>${scored&&!(lost&&top===bonus())?`<ul>${teams.map((t,i)=>`<li>${esc(names[i])}: ${t.score}</li>`).join('')}</ul>`:''}<p class="cue"><strong>Host cue:</strong> Thank people, put chairs and supplies back, and check nothing was left on the floor.</p><div class="actions"><button type="button" data-act="back">Back</button><button type="button" data-act="restart">Run it again</button><a class="button" href="activities.html">Pick another activity</a></div>`;
  }
  stage.innerHTML=`<p class="progress"><progress max="${screens.length-1}" value="${at}" aria-label="Progress through the event"></progress></p>${h}`;
  if(focus){const t=stage.querySelector('h2');t.focus({preventScroll:true});stage.scrollIntoView();}
@@ -128,7 +133,7 @@ stage.addEventListener('change',e=>{const i=e.target.dataset.tick;if(i!==undefin
 // The browser's Back and Forward move between screens of the event instead of leaving it.
 function remember(){try{history.pushState({at,run},'')}catch(e){}}
 function restart(){
- restarting=false;run++;at=0;drawn=null;clocks.clear();ticked.clear();granted.clear();teams.forEach(t=>t.score=0);
+ restarting=false;lost=false;run++;at=0;drawn=null;clocks.clear();ticked.clear();granted.clear();teams.forEach(t=>t.score=0);
  try{history.replaceState({at,run},'')}catch(e){}
  draw(true);
 }
@@ -140,10 +145,10 @@ addEventListener('beforeunload',e=>{if(at>0&&at<screens.length-1){e.preventDefau
 document.querySelector('.skip')?.addEventListener('click',e=>{e.preventDefault();const m=document.getElementById('main');m.tabIndex=-1;m.focus();m.scrollIntoView();});
 // A reload returns to the same screen. Only the screen number is kept, so scores, ticks and timers start again.
 const saved=history.state;
-if(saved&&Number.isInteger(saved.at)&&screens[saved.at]){at=saved.at;run=saved.run||0;}
+if(saved&&Number.isInteger(saved.at)&&screens[saved.at]){at=saved.at;run=saved.run||0;lost=at>0;}
 try{history.replaceState({at,run},'')}catch(e){}
 // Starting points of the parts already reached are given again.
 screens.slice(0,at+1).forEach(x=>{if(x.type==='intro')grant(x);});
 draw(false);
-if(at>0)stage.insertAdjacentHTML('afterbegin','<p class="quiet" role="status">The page reloaded. You are on the same screen; scores, team names, added teams, setup ticks and timers have started again.</p>');
+if(at>0)stage.insertAdjacentHTML('afterbegin','<p class="quiet" role="status">This screen was reopened. You are in the same place; scores, team names, added teams, setup ticks and timers have started again.</p>');
 })();

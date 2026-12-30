@@ -25,11 +25,18 @@ footer{position:relative;border-top:1px solid #d6b36a80;text-align:center;justif
 footer a{color:var(--gold-hi)!important}
 .foot{border-top:0;background:url(art/foot.svg) left bottom/clamp(90px,19vw,250px) auto no-repeat}
 .foot footer{min-height:130px}
+/* one footer on every page */
+.foot footer{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;font:400 16px/1.6 var(--serif);color:var(--cream)}
+.foot footer .footer-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px}
+.foot footer .footer-nav a{display:inline-flex;align-items:center;min-height:44px;font:inherit}
+.foot footer .copyright{font-size:.8rem}
+.hero-actions .button{margin-top:0}
+p.hero-actions{margin-top:20px}
 /* page heroes */
 .hero,.page-hero{position:relative;background:url(art/corner.svg) right top/clamp(150px,42vw,560px) auto no-repeat}
 .hero h1{font-size:clamp(46px,7.4vw,100px)!important;line-height:1.02!important;max-width:12ch!important}
 .hero .tagline{font:italic 400 clamp(21px,2.8vw,34px)/1.35 var(--serif)!important;color:var(--gold-hi)!important}
-@media(max-width:760px){.hero,.page-hero{background-size:150px auto}.hero{padding-top:92px!important}.page-hero{padding-top:90px!important}}
+@media(max-width:760px){.hero,.page-hero{background-size:124px auto}.hero{padding-top:92px!important}.page-hero{padding-top:90px!important}}
 .section{position:relative}
 .ornament{height:36px;background:url(art/divider.svg) center/240px 36px no-repeat;margin:-18px 0;position:relative;z-index:1}
 .centered{text-align:center}.centered .section-title{margin-left:auto;margin-right:auto}

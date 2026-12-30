@@ -41,9 +41,12 @@ function groupHint(){
  return `<p class="group"><strong>Group:</strong> ${people} ${people===1?'person':'people'}. ${hint}</p>`;
 }
 const cueHtml=c=>{const m=/Answers?:/.exec(c);return m?`${esc(c.slice(0,m.index))}<details class="answer"><summary>Show answer</summary>${esc(c.slice(m.index))}</details>`:esc(c);};
-let run=0,restarting=false,at=0,teams=[{name:'Team 1',score:0},{name:'Team 2',score:0}],left=0,ends=0,ticking=null,drawn=null;
+let run=0,restarting=false,at=0,teams=[{name:'Team 1',score:0},{name:'Team 2',score:0}],MAX_TEAMS=8,asked=false,left=0,ends=0,ticking=null,drawn=null;
 // Kept in memory only, so going back does not reset a step's timer or the setup ticks.
-const clocks=new Map(),ticked=new Set();
+const clocks=new Map(),ticked=new Set(),granted=new Set();
+// Some games start every team with points; give them once, when that part begins.
+const bonus=()=>[...granted].reduce((n,i)=>n+event.parts[i].startScore,0);
+function grant(x){if(x.a.startScore&&!granted.has(x.i)){granted.add(x.i);teams.forEach(t=>t.score+=x.a.startScore);}}
 
 function stopClock(){if(ticking){left=Math.max(0,Math.round((ends-Date.now())/1000));clearInterval(ticking);ticking=null;}}
 function startClock(){if(ticking||left<=0)return;ends=Date.now()+left*1000;ticking=setInterval(tick,250);}
@@ -63,19 +66,25 @@ function say(t){const el=document.getElementById('announce');if(el)el.textConten
 
 function scoreboard(){
  if(!scored)return '';
- return `<section class="box scores" aria-labelledby="scoreTitle"><h2 id="scoreTitle">Scores</h2>${teams.map((t,i)=>`<div class="team" data-team="${i}"><input aria-label="Name of team ${i+1}" value="${esc(t.name)}" data-name="${i}" maxlength="24" autocomplete="off"><output aria-label="Points for team ${i+1}">${t.score}</output><button type="button" data-add="${i}" aria-label="Add a point to team ${i+1}">+1</button><button type="button" data-sub="${i}" aria-label="Take a point from team ${i+1}">−1</button></div>`).join('')}<div class="actions">${teams.length<4?'<button type="button" data-act="addteam">Add a team</button>':''}${teams.length>2?'<button type="button" data-act="removeteam">Remove last team</button>':''}</div></section>`;
+ return `<section class="box scores" aria-labelledby="scoreTitle"><h2 id="scoreTitle">Scores</h2>${teams.map((t,i)=>`<div class="team" data-team="${i}"><input aria-label="Name of team ${i+1}" value="${esc(t.name)}" data-name="${i}" maxlength="24" autocomplete="off"><output aria-label="Points for team ${i+1}">${t.score}</output><button type="button" data-add="${i}" aria-label="Add a point to team ${i+1}">+1</button><button type="button" data-sub="${i}" aria-label="Take a point from team ${i+1}">−1</button><button type="button" data-add="${i}" data-by="5" aria-label="Add five points to team ${i+1}">+5</button><button type="button" data-sub="${i}" data-by="5" aria-label="Take five points from team ${i+1}">−5</button></div>`).join('')}<div class="actions">${teams.length<MAX_TEAMS?'<button type="button" data-act="addteam">Add a team</button>':''}${teams.length>2?'<button type="button" data-act="removeteam">Remove last team</button>':''}</div>${asked?`<p role="alert">${esc(teamNames()[teams.length-1])} has points. Press “Remove last team” again to remove it.</p>`:''}</section>`;
 }
 // Blank names fall back to the number; repeated names are told apart.
 function teamNames(){const n=teams.map((t,i)=>t.name.trim()||`Team ${i+1}`);return n.map((v,i)=>n.filter(x=>x===v).length>1?`${v} (team ${i+1})`:v);}
 const nav=(back,next)=>`<div class="actions run-nav">${back?'<button type="button" data-act="back">Back</button>':''}<button type="button" class="button" data-act="next">${next}</button></div>`;
 
+// A complete event has its own checklist; its parts may need preparing too.
+function prep(){
+ const extra=event.parts.filter(a=>a.setup&&!event.setup.includes(a.setup));
+ return extra.length?`<section class="box"><h3>Prepare each part before you start</h3><ul>${extra.map(a=>`<li><strong>${esc(a.title)}:</strong> ${esc(a.setup)}</li>`).join('')}</ul></section>`:'';
+}
 function draw(focus){
- stopClock();
+ stopClock();asked=false;
+ if(screens[at].type==='intro')grant(screens[at]);
  if(drawn!==null&&screens[drawn].type==='step')clocks.set(drawn,left);
  drawn=at;
  const x=screens[at];let h='';
  if(x.type==='setup'){
-  h=`<h2 tabindex="-1">Get ready</h2><p>About ${total} minutes of activity, plus a few minutes to settle and finish. Tick each line when it is done. You do not need to have hosted before.</p><p><strong>Supplies:</strong> ${esc(supplyText(event.supplies))}</p>${groupHint()}<form class="form" onsubmit="return false"><fieldset><legend>Setup</legend>${['Find a space where everyone can hear you and sit or stand comfortably.',...new Set(event.setup),'Turn this screen so you can read it. If the group can see it, the large text is for them.'].map((t,i)=>`<label class="check"><input type="checkbox" data-tick="${i}"${ticked.has(i)?' checked':''}> <span>${esc(t)}</span></label>`).join('')}</fieldset></form><details><summary>Safety notes</summary><ul>${event.parts.map(a=>`<li>${esc(a.safety)}</li>`).join('')}</ul></details>${nav(false,'We are ready')}`;
+  h=`<h2 tabindex="-1">Get ready</h2><p>About ${total} minutes of activity, plus a few minutes to settle and finish. Tick each line when it is done. You do not need to have hosted before.</p><p><strong>Supplies:</strong> ${esc(supplyText(event.supplies))}</p>${groupHint()}<form class="form" onsubmit="return false"><fieldset><legend>Setup</legend>${['Find a space where everyone can hear you and sit or stand comfortably.',...new Set(event.setup),'Turn this screen so you can read it. If the group can see it, the large text is for them.'].map((t,i)=>`<label class="check"><input type="checkbox" data-tick="${i}"${ticked.has(i)?' checked':''}> <span>${esc(t)}</span></label>`).join('')}</fieldset></form>${prep()}<details><summary>Safety notes</summary><ul>${event.parts.map(a=>`<li>${esc(a.safety)}</li>`).join('')}</ul></details>${nav(false,'We are ready')}`;
  }else if(x.type==='welcome'){
   h=`<p class="eyebrow">Say this</p><h2 tabindex="-1" class="prompt">${esc(event.welcome||`Welcome, everyone. For the next ${total} minutes we are doing something together. Joining in can mean speaking, pointing, listening or passing.`)}</h2><p class="cue"><strong>Host cue:</strong> Smile, go slowly, and wait until people are looking before you press Next.</p>${nav(true,'Next')}`;
  }else if(x.type==='intro'){
@@ -97,7 +106,7 @@ stage.addEventListener('click',e=>{
  // The second tap of a double tap would skip a prompt or bounce back.
  if(e.detail>1&&(act==='next'||act==='back'||act==='restart'))return;
  if(b.dataset.add!==undefined||b.dataset.sub!==undefined){
-  const i=+(b.dataset.add??b.dataset.sub);teams[i].score=Math.max(0,teams[i].score+(b.dataset.add!==undefined?1:-1));
+  const i=+(b.dataset.add??b.dataset.sub);teams[i].score=Math.max(0,teams[i].score+(b.dataset.add!==undefined?1:-1)*(+b.dataset.by||1));
   stage.querySelector(`[data-team="${i}"] output`).textContent=teams[i].score;return;
  }
  if(act==='next'){at=Math.min(screens.length-1,at+1);remember();draw(true);}
@@ -107,7 +116,8 @@ stage.addEventListener('click',e=>{
  else if(act==='toggle'){ticking?stopClock():startClock();clockButton();}
  else if(act==='more'){const run=!!ticking;stopClock();left+=60;showTime(left);say('');if(run)startClock();clockButton();}
  else if(act==='addteam'||act==='removeteam'){
-  act==='addteam'?teams.push({name:`Team ${teams.length+1}`,score:0}):teams.pop();
+  if(act==='removeteam'&&!asked&&teams[teams.length-1].score!==bonus()){asked=true;}
+  else{asked=false;act==='addteam'?teams.push({name:`Team ${teams.length+1}`,score:bonus()}):teams.pop();}
   stage.querySelector('.scores').outerHTML=scoreboard();
   // The pressed button was just redrawn; keep keyboard users where they were.
   (stage.querySelector(`[data-act="${act}"]`)||stage.querySelector('[data-act="addteam"],[data-act="removeteam"]')).focus();
@@ -117,7 +127,7 @@ stage.addEventListener('change',e=>{const i=e.target.dataset.tick;if(i!==undefin
 // The browser's Back and Forward move between screens of the event instead of leaving it.
 function remember(){try{history.pushState({at,run},'')}catch(e){}}
 function restart(){
- restarting=false;run++;at=0;drawn=null;clocks.clear();ticked.clear();teams.forEach(t=>t.score=0);
+ restarting=false;run++;at=0;drawn=null;clocks.clear();ticked.clear();granted.clear();teams.forEach(t=>t.score=0);
  try{history.replaceState({at,run},'')}catch(e){}
  draw(true);
 }

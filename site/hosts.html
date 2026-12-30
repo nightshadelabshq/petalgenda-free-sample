@@ -45,7 +45,8 @@ $('fPlace').addEventListener('change',()=>{anyPlace=[];noteAny();});
 $('clearFilters').addEventListener('click',()=>{anyAge=[];anyPlace=[];noteAny();});
 noteAny();
 // With an activity chosen, the age and place must also be ones that activity suits.
-const suits=(x,f)=>agePlace(x,f)&&(!anyAge.length||x.ages.some(a=>anyAge.includes(a)))&&(!anyPlace.length||x.places.some(p=>anyPlace.includes(p)));
+const together=f=>!f.age||!f.place||PG.places.find(p=>p.id===f.place).ages.includes(f.age);
+const suits=(x,f)=>together(f)&&agePlace(x,f)&&(!anyAge.length||x.ages.some(a=>anyAge.includes(a)))&&(!anyPlace.length||x.places.some(p=>anyPlace.includes(p)));
 filterList({keep:()=>({...(anyAge.length?{ages:anyAge.join(',')}:{}),...(anyPlace.length?{places:anyPlace.join(',')}:{})}),controls:{activity:'fActivity',age:'fAge',place:'fPlace',area:'fArea'},items:PG.hosts,
  match:(h,f)=>suits(h,f)&&(!f.activity||(h.activities.includes(f.activity)&&suits(P.activity(f.activity)||h,f)))&&(!f.area||h.area===f.area),
  card:H.card,target:$('list'),count:$('count'),noun:'sample host'});

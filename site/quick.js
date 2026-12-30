@@ -40,10 +40,11 @@ function build(pool,c,rng){
 
 // criteria: {people, minutes, supplies:[ids on hand], age?, place?, places: taxonomy places}
 // Returns a plan that uses most of the time, or null. `avoid` is the key of the plan to move on from.
-// With no age chosen, plan for adults whenever anything fits them, and prefer the widest mix of ages.
+// With no age chosen, plan for adults where the place allows them and anything fits, and prefer the widest mix of ages.
 function pick(activities,criteria,rng=Math.random,avoid=''){
  let pool=eligible(activities,criteria);
- if(!criteria.age){const grown=pool.filter(a=>a.ages.includes('adults'));if(grown.length)pool=grown;}
+ const place=criteria.place&&(criteria.places||[]).find(p=>p.id===criteria.place);
+ if(!criteria.age&&(!place||place.ages.includes('adults'))){const grown=pool.filter(a=>a.ages.includes('adults'));if(grown.length)pool=grown;}
  if(!pool.length)return null;
  const plans=new Map();
  for(let n=0;n<60;n++){const p=build(pool,criteria,rng);if(p)plans.set(p.key,p);}
@@ -71,6 +72,7 @@ function fuller(activities,c,now){
  if(one)out.push({what:'supplies',value:[one[0]]});
  if(c.age&&better({age:''}))out.push({what:'age'});
  if(c.place&&better({place:''}))out.push({what:'place'});
+ if(!out.length){const more=[2,4,6,10].map(n=>c.people+n).find(n=>better({people:n}));if(more)out.push({what:'people',value:more});}
  return out;
 }
 

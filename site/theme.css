@@ -114,5 +114,6 @@ main.wrap{width:min(1040px,calc(100% - 64px))!important}
 .page-hero>*{max-width:calc(100% - 270px)!important}
 }
 /* phones: one scrolling menu row on every page */
-@media screen and (max-width:760px){.top-bar .pg-menu{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;width:100%;max-width:100%}.top-bar .pg-menu a{flex:none;white-space:nowrap}}
+@media screen and (max-width:760px){.top-bar .pg-menu{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;width:100%;max-width:100%}.top-bar .pg-menu a{flex:none;white-space:nowrap}
+.top-bar .pg-menu{padding:0 28px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}}
 .browse-links{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 24px}

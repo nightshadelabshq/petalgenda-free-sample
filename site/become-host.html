@@ -45,7 +45,8 @@ function sync(){
  // Only offer activities that fit the chosen ages and places.
  let n=H.checked(form,'act').length;
  for(const i of form.querySelectorAll('[data-group=act]')){
-  const a=find(PG.activities,i.value),fits=(!ages.length||a.ages.some(x=>ages.includes(x)))&&(!places.length||a.places.some(x=>places.includes(x)));
+  const a=find(PG.activities,i.value),g=ages.length?a.ages.filter(x=>ages.includes(x)):a.ages,pl=places.length?a.places.filter(x=>places.includes(x)):a.places;
+  const fits=pl.some(p=>find(PG.places,p).ages.some(x=>g.includes(x)));
   if(!fits&&i.checked){i.checked=false;n--;}
   i.parentElement.hidden=!fits;
  }

@@ -7,9 +7,9 @@
 <title>Kit | Petalgenda</title>
 <link rel="stylesheet" href="shop.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="packs.css">
 </head>
-<body>
+<body class="new">
 <a class="skip" href="#main">Skip to content</a>
-<div class="top-bar"><a class="wordmark" href="index.html" aria-label="Petalgenda home"><img src="petalgenda-icon.svg" alt=""><span><b>Petalgenda</b><small>by Nightshade Labs</small></span></a><nav class="pg-menu" aria-label="Site menu"><a href="index.html">Home</a><a href="activities.html">Activities</a><a href="packs.html">Packs</a><a href="kits.html" aria-current="page">Kits</a><a href="hosts.html">Shop Hosts</a><a href="become-host.html">Become a Host</a><a href="venue-signup.html">Venue Sign-Up</a><a href="box.html">Host-in-a-Box</a><a href="quick.html">Emergency Button</a><a href="team.html">Team Events</a><a href="party.html">Party Kits</a><a href="studio.html">Activity Studio</a><a href="guide.html">Planner Guide</a><a href="results.html">Pilot Results</a><a href="privacy.html">Privacy</a></nav></div>
+<div class="top-bar"><a class="wordmark" href="index.html" aria-label="Petalgenda home"><img src="petalgenda-icon.svg" alt=""><span><b>Petalgenda</b><small>by Nightshade Labs</small></span></a><button type="button" class="all-pages" aria-expanded="false" onclick="this.setAttribute('aria-expanded',this.parentNode.classList.toggle('menu-open'))">All pages</button><nav class="pg-menu" aria-label="Site menu"><a href="index.html">Home</a><a href="activities.html">Activities</a><a href="packs.html">Packs</a><a href="kits.html" aria-current="page">Kits</a><a href="hosts.html">Shop Hosts</a><a href="become-host.html">Become a Host</a><a href="venue-signup.html">Venue Sign-Up</a><a href="box.html">Host-in-a-Box</a><a href="quick.html">Emergency Button</a><a href="team.html">Team Events</a><a href="party.html">Party Kits</a><a href="studio.html">Activity Studio</a><a href="guide.html">Planner Guide</a><a href="results.html">Pilot Results</a><a href="privacy.html">Privacy</a></nav></div>
 <main id="main" class="wrap">
 <div class="page-hero"><p class="eyebrow">Kit</p><h1>Kit</h1><p></p></div>
 <div id="detail"></div>
@@ -21,7 +21,7 @@
 const {hostLink,PG,esc,param,chips,find,activity,activityCard}=P;
 const id=param('id'),printKit=find(PG.printKits,id),k=printKit||find(PG.itemKits,id),box=document.getElementById('detail'),hero=document.querySelector('.page-hero');
 const list=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
-if(!k){hero.querySelector('h1').textContent='Kit not found';box.innerHTML='<p><a href="kits.html">Browse all kits</a></p>';}
+if(!k){hero.querySelector('h1').textContent='Kit not found';box.innerHTML='<p><a class="back" href="kits.html">Browse all kits</a></p>';}
 else{
  document.title=k.title+' | Petalgenda';
  hero.querySelector('.eyebrow').textContent=printKit?'Printable kit':'Item kit';
@@ -31,10 +31,10 @@ else{
   :`<p>Unpack the box, add what you supply and lead the activities yourself, with the screen leading if you like.</p><p class="actions">${buy}<a class="ghost" href="run.html?parts=${k.uses.slice(0,8).map(encodeURIComponent).join(',')}">Run its activities on screen</a></p>`;
  const body=printKit?`<h2>What prints</h2><ul class="contents">${k.prints.map(p=>`<li><h3>${esc(p.name)}</h3><p class="meta">${p.pages} page${p.pages===1?'':'s'}</p><p>${esc(p.what)}</p></li>`).join('')}</ul>`
   :`<div class="two"><section class="box"><h2>What is in the box</h2>${list(k.inBox)}</section><section class="box"><h2>What you supply</h2>${list(k.youSupply)}</section></div>
-   <h2>Activities it uses</h2><ul class="cards">${k.uses.map(activity).filter(Boolean).map(activityCard).join('')}</ul>`;
+   <h2>Activities it uses</h2><ul class="cards">${k.uses.map(activity).filter(Boolean).map(a=>activityCard(a)).join('')}</ul>`;
  box.innerHTML=`${chips(k)}<div class="two"><section class="box" aria-labelledby="self"><h2 id="self">Run it yourself</h2>${self}</section>
  <section class="box" aria-labelledby="hosted"><h2 id="hosted">Get a host</h2><p>Browse sample hosts. Booking is a preview and is not available yet.</p><p class="actions"><a class="button" href="${esc(hostLink(k))}&amp;for=${esc(k.id)}">Get a host</a></p></section></div>
- ${body}<p class="quiet">Sample content; not yet tested with live groups.</p><p><a href="kits.html">All kits</a></p>`;
+ ${body}<p class="quiet">Sample content; not yet tested with live groups.</p><p><a class="back" href="kits.html">All kits</a></p>`;
 }
 </script>
 </body>

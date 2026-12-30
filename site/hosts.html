@@ -7,9 +7,9 @@
 <title>Shop Hosts | Petalgenda</title>
 <link rel="stylesheet" href="shop.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="hosts.css">
 </head>
-<body>
+<body class="new">
 <a class="skip" href="#main">Skip to content</a>
-<div class="top-bar"><a class="wordmark" href="index.html" aria-label="Petalgenda home"><img src="petalgenda-icon.svg" alt=""><span><b>Petalgenda</b><small>by Nightshade Labs</small></span></a><nav class="pg-menu" aria-label="Site menu"><a href="index.html">Home</a><a href="activities.html">Activities</a><a href="packs.html">Packs</a><a href="kits.html">Kits</a><a href="hosts.html" aria-current="page">Shop Hosts</a><a href="become-host.html">Become a Host</a><a href="venue-signup.html">Venue Sign-Up</a><a href="box.html">Host-in-a-Box</a><a href="quick.html">Emergency Button</a><a href="team.html">Team Events</a><a href="party.html">Party Kits</a><a href="studio.html">Activity Studio</a><a href="guide.html">Planner Guide</a><a href="results.html">Pilot Results</a><a href="privacy.html">Privacy</a></nav></div>
+<div class="top-bar"><a class="wordmark" href="index.html" aria-label="Petalgenda home"><img src="petalgenda-icon.svg" alt=""><span><b>Petalgenda</b><small>by Nightshade Labs</small></span></a><button type="button" class="all-pages" aria-expanded="false" onclick="this.setAttribute('aria-expanded',this.parentNode.classList.toggle('menu-open'))">All pages</button><nav class="pg-menu" aria-label="Site menu"><a href="index.html">Home</a><a href="activities.html">Activities</a><a href="packs.html">Packs</a><a href="kits.html">Kits</a><a href="hosts.html" aria-current="page">Shop Hosts</a><a href="become-host.html">Become a Host</a><a href="venue-signup.html">Venue Sign-Up</a><a href="box.html">Host-in-a-Box</a><a href="quick.html">Emergency Button</a><a href="team.html">Team Events</a><a href="party.html">Party Kits</a><a href="studio.html">Activity Studio</a><a href="guide.html">Planner Guide</a><a href="results.html">Pilot Results</a><a href="privacy.html">Privacy</a></nav></div>
 <main id="main" class="wrap">
 <div class="page-hero"><p class="eyebrow">Pick an activity · Get a host</p><h1>Shop Hosts</h1><p>Find a host who enjoys the activity you have in mind. Every host here is a fictional sample.</p></div>
 <form class="filters no-print" role="search" id="filters">
@@ -44,15 +44,39 @@ $('fAge').addEventListener('change',()=>{anyAge=[];noteAny();});
 $('fPlace').addEventListener('change',()=>{anyPlace=[];noteAny();});
 $('clearFilters').addEventListener('click',()=>{anyAge=[];anyPlace=[];noteAny();});
 noteAny();
-// Coming from a pack, kit or event: keep its name in view.
-const from=P.param('for'),item=from&&[...PG.events,...PG.packs,...PG.printKits,...PG.itemKits].find(x=>x.id===from);
-if(item){const n=document.createElement('p');n.innerHTML=`Looking for a host for <strong>${P.esc(item.title)}</strong>. These sample hosts serve the same ages or places. Booking is per activity: open a profile to choose one.`;$('list').before(n);}
+const suits=(x,f)=>agePlace(x,f)&&(!anyAge.length||x.ages.some(a=>anyAge.includes(a)))&&(!anyPlace.length||x.places.some(p=>anyPlace.includes(p)));
 // With an activity chosen, the age and place must also be ones that activity suits.
-const together=f=>!f.age||!f.place||PG.places.find(p=>p.id===f.place).ages.includes(f.age);
-const suits=(x,f)=>together(f)&&agePlace(x,f)&&(!anyAge.length||x.ages.some(a=>anyAge.includes(a)))&&(!anyPlace.length||x.places.some(p=>anyPlace.includes(p)));
+const match=(h,f)=>suits(h,f)&&(!f.activity||(h.activities.includes(f.activity)&&suits(P.activity(f.activity)||h,f)))&&(!f.area||h.area===f.area);
+const from=P.param('for');
+let item=from&&[...PG.events,...PG.packs,...PG.printKits,...PG.itemKits].find(x=>x.id===from);
+// "Get a host" can ask for an age or place that the activity suits but no sample host covers. Say what is dropped.
+const known=(k,list)=>list.some(x=>x.id===P.param(k))?P.param(k):'';
+const asked={activity:known('activity',PG.activities),age:known('age',PG.ages),place:known('place',PG.places),area:''};
+const wanted=asked.activity?P.activity(asked.activity):item;
+let dropped=null;
+if(wanted&&(asked.age||asked.place)&&suits(wanted,asked)&&!PG.hosts.some(h=>match(h,asked))){
+ const drop=[['place'],['age'],['age','place']].find(keys=>{const f={...asked};for(const k of keys)f[k]='';return PG.hosts.some(h=>match(h,f))});
+ if(drop){
+  const q=new URLSearchParams(location.search),names=drop.filter(k=>asked[k]).map(k=>k==='age'?P.ageName(asked.age):P.placeName(asked.place));
+  for(const k of drop)q.delete(k);
+  try{history.replaceState(history.state,'','?'+q)}catch(e){}
+  dropped=document.createElement('p');dropped.className='quiet';
+  dropped.textContent=`No sample host offers ${wanted.title} for ${[asked.age&&P.ageName(asked.age),asked.place&&P.placeName(asked.place)].filter(Boolean).join(' at ')}, so the ${drop.filter(k=>asked[k]).join(' and ')} filter was removed. The hosts below may not serve ${names.join(' or ')}.`;
+  $('list').before(dropped);
+ }
+}
+// Coming from a pack, kit or event: keep its name in view until the filters move away from it.
+let forNote=null;
+if(item){forNote=document.createElement('p');
+ const both=!dropped&&(anyAge.length||asked.age)&&(anyPlace.length||asked.place);
+ forNote.innerHTML=`Looking for a host for <strong>${P.esc(item.title)}</strong>. ${both?'These sample hosts serve at least one of its ages and at least one of its places. ':''}Booking is per activity: open a profile to choose one.`;$('list').before(forNote);}
+function forget(){if(forNote)forNote.remove();forNote=item=null;}
+function undrop(){if(dropped)dropped.remove();dropped=null;}
+for(const id of ['fAge','fPlace'])$(id).addEventListener('change',()=>{forget();undrop();});
+$('fActivity').addEventListener('change',undrop);
+$('clearFilters').addEventListener('click',()=>{forget();undrop();});
 filterList({keep:()=>({...(item?{for:item.id}:{}),...(anyAge.length?{ages:anyAge.join(',')}:{}),...(anyPlace.length?{places:anyPlace.join(',')}:{})}),controls:{activity:'fActivity',age:'fAge',place:'fPlace',area:'fArea'},items:PG.hosts,
- match:(h,f)=>suits(h,f)&&(!f.activity||(h.activities.includes(f.activity)&&suits(P.activity(f.activity)||h,f)))&&(!f.area||h.area===f.area),
- card:h=>H.card(h,$('fActivity').value),target:$('list'),count:$('count'),noun:'sample host'});
+ match,card:(h,f)=>H.card(h,f.activity,f.place),target:$('list'),count:$('count'),noun:'sample host',page:12});
 </script>
 </body>
 </html>

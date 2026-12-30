@@ -52,8 +52,7 @@ progress{width:100%;height:10px;accent-color:#d6b36a}
 .check{display:flex;gap:10px;align-items:flex-start;padding:6px 0}.check input{margin-top:3px}
 @media(max-width:760px){.pg-menu{flex-wrap:nowrap!important;justify-content:flex-start!important;overflow-x:auto;max-width:100%}.pg-menu a{white-space:nowrap;flex:none}}
 @media screen and (max-width:760px){main .page-hero{padding-top:118px!important}}
-#showMore{margin:18px auto;display:flex;background:transparent;color:inherit;font:inherit;cursor:pointer}
-#showMore[hidden]{display:none}
+button.show-more{margin:18px auto;display:flex;background:transparent;color:inherit;font:inherit;cursor:pointer}
 @media(max-width:480px){.team input{flex-basis:100%}.team button{padding-left:12px;padding-right:12px}}
 @media(max-width:760px){main .page-hero{padding-top:92px!important}}
 @media(max-width:480px){.filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:12px}.filters>*{min-width:0}.filters select,.filters input:not([type=checkbox]){max-width:100%;width:100%}}

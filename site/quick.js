@@ -65,10 +65,12 @@ function fill(activities,c){
 }
 // When a plan is short: which single change would fill at least 5 more minutes?
 function fuller(activities,c,now){
- const better=change=>fill(activities,{...c,...change})>=now+5;
+ // Near the end of the slot, any change that fills the rest counts.
+ const goal=Math.min(now+5,c.minutes);
+ const better=change=>fill(activities,{...c,...change})>=goal;
  const out=[];
  const supplies=[...new Set(activities.flatMap(a=>a.supplies))].filter(s=>!c.supplies.includes(s));
- const one=supplies.map(s=>[s,fill(activities,{...c,supplies:[...c.supplies,s]})]).filter(x=>x[1]>=now+5).sort((x,y)=>y[1]-x[1])[0];
+ const one=supplies.map(s=>[s,fill(activities,{...c,supplies:[...c.supplies,s]})]).filter(x=>x[1]>=goal).sort((x,y)=>y[1]-x[1])[0];
  if(one)out.push({what:'supplies',value:[one[0]]});
  if(c.age&&better({age:''}))out.push({what:'age'});
  if(c.place&&better({place:''}))out.push({what:'place'});

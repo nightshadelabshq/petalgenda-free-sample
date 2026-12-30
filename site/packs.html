@@ -7,9 +7,9 @@
 <title>Activity packs | Petalgenda</title>
 <link rel="stylesheet" href="shop.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="packs.css">
 </head>
-<body>
+<body class="new">
 <a class="skip" href="#main">Skip to content</a>
-<div class="top-bar"><a class="wordmark" href="index.html" aria-label="Petalgenda home"><img src="petalgenda-icon.svg" alt=""><span><b>Petalgenda</b><small>by Nightshade Labs</small></span></a><nav class="pg-menu" aria-label="Site menu"><a href="index.html">Home</a><a href="activities.html">Activities</a><a href="packs.html" aria-current="page">Packs</a><a href="kits.html">Kits</a><a href="hosts.html">Shop Hosts</a><a href="become-host.html">Become a Host</a><a href="venue-signup.html">Venue Sign-Up</a><a href="box.html">Host-in-a-Box</a><a href="quick.html">Emergency Button</a><a href="team.html">Team Events</a><a href="party.html">Party Kits</a><a href="studio.html">Activity Studio</a><a href="guide.html">Planner Guide</a><a href="results.html">Pilot Results</a><a href="privacy.html">Privacy</a></nav></div>
+<div class="top-bar"><a class="wordmark" href="index.html" aria-label="Petalgenda home"><img src="petalgenda-icon.svg" alt=""><span><b>Petalgenda</b><small>by Nightshade Labs</small></span></a><button type="button" class="all-pages" aria-expanded="false" onclick="this.setAttribute('aria-expanded',this.parentNode.classList.toggle('menu-open'))">All pages</button><nav class="pg-menu" aria-label="Site menu"><a href="index.html">Home</a><a href="activities.html">Activities</a><a href="packs.html" aria-current="page">Packs</a><a href="kits.html">Kits</a><a href="hosts.html">Shop Hosts</a><a href="become-host.html">Become a Host</a><a href="venue-signup.html">Venue Sign-Up</a><a href="box.html">Host-in-a-Box</a><a href="quick.html">Emergency Button</a><a href="team.html">Team Events</a><a href="party.html">Party Kits</a><a href="studio.html">Activity Studio</a><a href="guide.html">Planner Guide</a><a href="results.html">Pilot Results</a><a href="privacy.html">Privacy</a></nav></div>
 <main id="main" class="wrap">
 <div class="page-hero"><p class="eyebrow">Five or more activities, one plan</p><h1>Activity packs</h1><p>Each pack gathers activities for one kind of room. Run it yourself or get a host.</p></div>
 <form class="filters no-print" role="search" aria-label="Filter packs" onsubmit="return false">
@@ -31,9 +31,9 @@ document.getElementById('fPlace').innerHTML=options(PG.places,'Any place');
 const controls={age:'fAge',place:'fPlace'},el=id=>document.getElementById(id);
 
 const first={id:'ready-to-run-01',href:'pack.html',title:'Ready-to-Run Activity Pack 01',summary:'Six seated activities with printable host pages and quick cues, plus a free Café sample page.',ages:['adults','seniors'],places:['senior','venue','apartment'],meta:'6 activities · 15 or 30 minutes each · Buying is not available yet'};
-const card=k=>{const href=k.href||'pack-view.html?id='+encodeURIComponent(k.id);
- return `<li class="card" data-id="${esc(k.id)}"><h3><a href="${href}">${esc(k.title)}</a></h3><p>${esc(k.summary)}</p><p class="meta">${esc(k.meta||`${k.contents.length} activities · ${k.minutes} min in all · Buying is not available yet`)}</p>${chips(k)}<div class="actions"><a class="ghost" href="${href}">See the pack</a><a class="ghost" href="${esc(hostLink(k))}">Get a host</a></div></li>`};
-filterList({controls,items:[first,...PG.packs],match:agePlace,card,target:el('list'),count:el('count'),noun:'pack'});
+const card=(k,f)=>{const href=k.href||'pack-view.html?id='+encodeURIComponent(k.id);
+ return `<li class="card" data-id="${esc(k.id)}"><h3><a href="${href}">${esc(k.title)}</a></h3><p>${esc(k.summary)}</p><p class="meta">${esc(k.meta||`${k.contents.length} activities · ${k.minutes} min in all · Buying is not available yet`)}</p>${chips(k)}<div class="actions"><a class="ghost" href="${href}">See the pack</a><a class="ghost" href="${esc(hostLink(k,f))}">Get a host</a></div></li>`};
+filterList({controls,items:[first,...PG.packs],match:agePlace,card,target:el('list'),count:el('count'),noun:'pack',page:12});
 </script>
 </body>
 </html>

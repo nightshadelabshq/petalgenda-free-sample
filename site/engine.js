@@ -104,7 +104,8 @@ stage.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  const act=b.dataset.act;
  // The second tap of a double tap would skip a prompt or bounce back.
- if(e.detail>1&&(act==='next'||act==='back'||act==='restart'))return;
+ // A double tap must not confirm the removal of a team either.
+ if(e.detail>1&&(act==='next'||act==='back'||act==='restart'||act==='removeteam'))return;
  if(b.dataset.add!==undefined||b.dataset.sub!==undefined){
   const i=+(b.dataset.add??b.dataset.sub);teams[i].score=Math.max(0,teams[i].score+(b.dataset.add!==undefined?1:-1)*(+b.dataset.by||1));
   stage.querySelector(`[data-team="${i}"] output`).textContent=teams[i].score;return;
@@ -135,10 +136,14 @@ addEventListener('popstate',e=>{if(restarting){restart();return;}const s=e.state
 stage.addEventListener('input',e=>{const i=e.target.dataset.name;if(i!==undefined)teams[+i].name=e.target.value||`Team ${+i+1}`;});
 // Leaving in the middle loses the place and the scores, so ask first.
 addEventListener('beforeunload',e=>{if(at>0&&at<screens.length-1){e.preventDefault();e.returnValue='';}});
+// Skip to content moves focus without adding a history entry, which would swallow one press of Back.
+document.querySelector('.skip')?.addEventListener('click',e=>{e.preventDefault();const m=document.getElementById('main');m.tabIndex=-1;m.focus();m.scrollIntoView();});
 // A reload returns to the same screen. Only the screen number is kept, so scores, ticks and timers start again.
 const saved=history.state;
 if(saved&&Number.isInteger(saved.at)&&screens[saved.at]){at=saved.at;run=saved.run||0;}
 try{history.replaceState({at,run},'')}catch(e){}
+// Starting points of the parts already reached are given again.
+screens.slice(0,at+1).forEach(x=>{if(x.type==='intro')grant(x);});
 draw(false);
-if(at>0)stage.insertAdjacentHTML('afterbegin','<p class="quiet" role="status">The page reloaded. You are on the same screen; scores and timers have started again.</p>');
+if(at>0)stage.insertAdjacentHTML('afterbegin','<p class="quiet" role="status">The page reloaded. You are on the same screen; scores, team names, added teams, setup ticks and timers have started again.</p>');
 })();

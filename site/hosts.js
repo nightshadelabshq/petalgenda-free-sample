@@ -6,26 +6,40 @@ const areas=['North Harbor','Old Mill','Cedar Flats','Lantern District'].map(a=>
 const dayParts=['Morning','Afternoon','Evening'];
 const adultOnly=['venue','office'],adultAges=['adults','seniors'];
 const host=id=>P.find(PG.hosts,id);
-const bookLink=(h,a)=>`book.html?host=${encodeURIComponent(h.id)}&activity=${encodeURIComponent(a.id)}`;
-// `wanted` is the activity being looked for, so it is not lost on the way to the profile or the booking preview.
-function card(h,wanted){
- const a=wanted&&h.activities.includes(wanted)?activity(wanted):null,profileLink=`host.html?id=${esc(h.id)}${a?'&amp;activity='+esc(a.id):''}`;
- return `<li class="card" data-id="${esc(h.id)}"><p class="sample-label">Sample host (fictional)</p><h3><a href="${profileLink}">${esc(h.name)}</a></h3><p>${esc(h.headline)}</p><p class="meta">${esc(h.area)}</p>${chips(h)}<div class="actions">${a?`<a class="button" href="${esc(bookLink(h,a))}">Book ${esc(a.title)}</a>`:''}<a class="ghost" href="${profileLink}">See profile</a></div></li>`;
+const bookLink=(h,a,place)=>`book.html?host=${encodeURIComponent(h.id)}&activity=${encodeURIComponent(a.id)}${P.carry({place})}`;
+// `wanted` is the activity (or list of activities) being looked for, so it is not lost on the way to the profile or
+// the booking preview. `place` is the chosen kind of place, if any.
+function card(h,wanted,place){
+ const acts=[].concat(wanted||[]).filter(id=>h.activities.includes(id)).map(activity).filter(Boolean);
+ const profileLink=`host.html?id=${esc(h.id)}${acts.length?'&amp;activity='+esc(acts[0].id):''}${esc(P.carry({place}))}`;
+ return `<li class="card" data-id="${esc(h.id)}"><p class="sample-label">Sample host (fictional)</p><h3><a href="${profileLink}">${esc(h.name)}</a></h3><p>${esc(h.headline)}</p><p class="meta">${esc(h.area)}</p>${chips(h)}<div class="actions">${acts.map(a=>`<a class="button" href="${esc(bookLink(h,a,place))}">Book ${esc(a.title)}</a>`).join('')}<a class="ghost" href="${profileLink}">See profile</a></div></li>`;
 }
 // One profile layout for sample hosts and for the sign-up preview.
 function profile(h,opts={}){
  const acts=h.activities.map(activity).filter(Boolean).sort((a,b)=>(b.id===opts.wanted)-(a.id===opts.wanted));
+ const all=!opts.preview&&history.state&&history.state.allActivities,more=(i)=>i>=4&&!all;
  return `<div class="profile"><p class="sample-label">${opts.preview?'Preview only: not saved, sent or listed':'Sample host (fictional)'}</p>
  ${opts.preview?`<h2>${esc(h.name)}</h2>`:''}${h.headline?`<p><strong>${esc(h.headline)}</strong></p>`:''}<p class="meta">Area: ${esc(h.area)}</p>${chips(h)}<p class="about">${esc(h.about)}</p>
- <h2>Activities they most enjoy running</h2><ul class="cards">${acts.map(a=>`<li class="card"><h3><a href="activity.html?id=${esc(a.id)}">${esc(a.title)}</a></h3><p>${esc(a.summary)}</p>${chips(a)}<div class="actions">${opts.preview?'<button type="button" disabled>Booking is not available yet</button>':`<a class="ghost" href="${esc(bookLink(h,a))}" aria-label="Book this activity: ${esc(a.title)}">Book this activity</a>`}</div></li>`).join('')}</ul></div>`;
+ <h2>Activities they most enjoy running</h2><ul class="cards">${acts.map((a,i)=>`<li class="card"${more(i)?' hidden':''}><h3><a href="activity.html?id=${esc(a.id)}">${esc(a.title)}</a></h3><p>${esc(a.summary)}</p>${chips(a)}<div class="actions">${opts.preview?'<button type="button" disabled>Booking is not available yet</button>':`<a class="ghost" href="${esc(bookLink(h,a,opts.place))}" aria-label="Book this activity: ${esc(a.title)}">Book this activity</a>`}</div></li>`).join('')}</ul>${acts.length>4&&!all?`<p><button type="button" class="show-all">Show all ${acts.length} activities</button></p>`:''}</div>`;
 }
 const checks=(list,group)=>list.map(x=>`<label><input type="checkbox" data-group="${group}" value="${esc(x.id)}"><span>${esc(x.range?`${x.name} ${x.range}`:x.title||x.name)}</span></label>`).join('');
 const checked=(root,group)=>[...root.querySelectorAll(`input[data-group="${group}"]:checked`)].map(i=>i.value);
+document.addEventListener('click',e=>{
+ const b=e.target.closest('.show-all');if(!b)return;
+ const hidden=[...b.closest('.profile').querySelectorAll('.card[hidden]')];
+ for(const c of hidden)c.hidden=false;
+ b.parentElement.remove();if(hidden[0])hidden[0].querySelector('a').focus({preventScroll:true});
+ if(!e.target.closest('#preview'))try{history.replaceState({...history.state,allActivities:true},'')}catch(err){}
+});
 // The search box hides rows; it never changes what is ticked.
 function finder(input,list){
- const run=()=>{const q=input.value.trim().toLowerCase();for(const l of list.querySelectorAll('label'))l.classList.toggle('no-match',!!q&&!l.textContent.toLowerCase().includes(q));};
+ const none=document.createElement('p');none.className='no-results';none.setAttribute('role','status');list.append(none);
+ const run=()=>{const q=input.value.trim().toLowerCase();let shown=0;
+  for(const l of list.querySelectorAll('label')){const miss=!!q&&!l.textContent.toLowerCase().includes(q);l.classList.toggle('no-match',miss);if(!miss&&!l.hidden)shown++;}
+  none.textContent=q&&!shown?'No activity matches that word. Try another, or clear the search box.':'';};
  input.addEventListener('input',run);
  input.addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault();});
+ return run;
 }
 P.hosts={finder,areas,dayParts,adultOnly,adultAges,host,card,profile,checks,checked};
 })();

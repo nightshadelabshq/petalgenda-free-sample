@@ -28,7 +28,7 @@ else{
  hero.querySelector('h1').textContent=k.title;hero.querySelector('h1+p').textContent=k.summary;
  const buy='<button type="button" disabled>Buying is not available yet</button>';
  const self=printKit?(k.free?`<p>Print the pages and lead it yourself. This kit is free.</p><p class="actions"><a class="button" href="print.html?id=${encodeURIComponent(k.id)}">Open printable pages</a></p>`:`<p>You cannot get these pages yet. Once buying opens, you print them and lead it yourself.</p><p class="actions">${buy}<a class="ghost" href="activities.html">Run a free activity now</a></p>`)
-  :`<p>Unpack the box, add what you supply and lead the activities yourself.</p><p class="actions">${buy}</p>`;
+  :`<p>Unpack the box, add what you supply and lead the activities yourself, with the screen leading if you like.</p><p class="actions">${buy}<a class="ghost" href="run.html?parts=${k.uses.slice(0,8).map(encodeURIComponent).join(',')}">Run its activities on screen</a></p>`;
  const body=printKit?`<h2>What prints</h2><ul class="contents">${k.prints.map(p=>`<li><h3>${esc(p.name)}</h3><p class="meta">${p.pages} page${p.pages===1?'':'s'}</p><p>${esc(p.what)}</p></li>`).join('')}</ul>`
   :`<div class="two"><section class="box"><h2>What is in the box</h2>${list(k.inBox)}</section><section class="box"><h2>What you supply</h2>${list(k.youSupply)}</section></div>
    <h2>Activities it uses</h2><ul class="cards">${k.uses.map(activity).filter(Boolean).map(activityCard).join('')}</ul>`;

@@ -31,7 +31,7 @@ const controls={age:'fAge',place:'fPlace'},el=id=>document.getElementById(id);
 
 const card=k=>{const href='kit.html?id='+encodeURIComponent(k.id),pages=k.prints&&k.prints.reduce((n,p)=>n+p.pages,0);
  const meta=k.prints?`${pages} page${pages===1?'':'s'} · ${k.free?'Free to print':'Buying is not available yet'}`:'Box of supplies · Buying is not available yet';
- return `<li class="card" data-id="${esc(k.id)}"><h3><a href="${href}">${esc(k.title)}</a></h3><p>${esc(k.summary)}</p><p class="meta">${meta}</p>${chips(k)}<div class="actions"><a class="ghost" href="${href}">See the kit</a><a class="ghost" href="hosts.html">Get a host</a></div></li>`};
+ return `<li class="card" data-id="${esc(k.id)}"><h3><a href="${href}">${esc(k.title)}</a></h3><p>${esc(k.summary)}</p><p class="meta">${meta}</p>${chips(k)}<div class="actions"><a class="ghost" href="${href}">See the kit</a><a class="ghost" href="hosts.html?place=${encodeURIComponent(k.places[0])}">Get a host</a></div></li>`};
 filterList({controls,items:PG.printKits,match:agePlace,card,target:el('printList'),count:el('printCount'),noun:'printable kit'});
 filterList({controls,items:PG.itemKits,match:agePlace,card,target:el('itemList'),count:el('itemCount'),noun:'item kit'});
 </script>

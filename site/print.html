@@ -31,7 +31,7 @@ else{
  document.title=k.title+' | Petalgenda';
  hero.querySelector('h1').textContent=k.title;hero.querySelector('h1+p').textContent=k.summary;
  hero.classList.add('no-print');
- box.innerHTML=`<div class="no-print">${chips(k)}<p class="actions"><button type="button" id="print">Print</button><a class="ghost" href="kit.html?id=${encodeURIComponent(k.id)}">Back to the kit</a><a class="ghost" href="hosts.html">Get a host</a></p></div>
+ box.innerHTML=`<div class="no-print">${chips(k)}<p class="actions"><button type="button" id="print">Print</button><a class="ghost" href="kit.html?id=${encodeURIComponent(k.id)}">Back to the kit</a><a class="ghost" href="hosts.html?place=${encodeURIComponent(k.places[0])}">Get a host</a></p></div>
  ${k.sheets.map(s=>`<section class="sheet"><h2>${esc(s.heading)}</h2><p>${esc(s.note)}</p>${body(s)}</section>`).join('')}`;
  document.getElementById('print').addEventListener('click',()=>window.print());
 }

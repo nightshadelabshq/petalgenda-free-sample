@@ -38,7 +38,7 @@ label{display:block;font-size:.95rem}
 footer.tail{display:flex;flex-direction:column;gap:8px;padding:26px 0;margin-top:30px}
 .footer-nav{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}.copyright{font-size:.8rem}
 [hidden]{display:none!important}
-@media print{.top-bar,.foot,.no-print,.skip{display:none!important}body{background:#fff;color:#000}a{color:#000}}
+@media print{.top-bar,.foot,.no-print,.skip,.actions,button,.button,.ghost{display:none!important}body{background:#fff;color:#000}a{color:#000}.box,.card,.quiet,.cue,.chips li{background:none!important;color:#000}.meta{color:#333}}
 /* event runner */
 .prompt{font-size:clamp(26px,4.6vw,52px)!important;line-height:1.25!important;max-width:24ch}
 .prompt:focus{outline:none}

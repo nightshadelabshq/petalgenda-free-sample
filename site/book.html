@@ -20,7 +20,7 @@
 <script>
 const {PG,esc,param,options,activity,placeName}=P,H=P.hosts,box=document.getElementById('detail');
 const h=H.host(param('host'));
-if(!h){box.innerHTML=`<p class="empty">${param('host')?'That link does not match a sample host.':'No host is chosen yet.'} Pick one to preview a booking.</p><ul>${PG.hosts.filter(x=>!activity(param('activity'))||x.activities.includes(param('activity'))).map(x=>`<li><a href="host.html?id=${esc(x.id)}">${esc(x.name)}</a></li>`).join('')}</ul><p><a href="hosts.html">Browse all sample hosts</a></p>`;}
+if(!h){box.innerHTML=`<p class="empty">${param('host')?'That link does not match a sample host.':'No host is chosen yet.'} Pick one to preview a booking.</p><ul>${PG.hosts.filter(x=>!activity(param('activity'))||x.activities.includes(param('activity'))).map(x=>`<li><a href="book.html?host=${esc(x.id)}${activity(param('activity'))?'&amp;activity='+esc(param('activity')):''}">${esc(x.name)}</a> (fictional)</li>`).join('')}</ul><p><a href="hosts.html">Browse all sample hosts</a></p>`;}
 else{
  const acts=h.activities.map(activity).filter(Boolean),wanted=param('activity'),start=acts.find(a=>a.id===wanted);
  box.innerHTML=`<p class="sample-label">Sample host (fictional)</p><p>Host: <a href="host.html?id=${esc(h.id)}">${esc(h.name)}</a></p>

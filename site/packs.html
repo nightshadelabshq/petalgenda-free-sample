@@ -32,7 +32,7 @@ const controls={age:'fAge',place:'fPlace'},el=id=>document.getElementById(id);
 
 const first={id:'ready-to-run-01',href:'pack.html',title:'Ready-to-Run Activity Pack 01',summary:'Six seated activities with printable host pages and quick cues, plus a free Café sample page.',ages:['adults','seniors'],places:['senior','venue','apartment'],meta:'6 activities · 15 or 30 minutes each'};
 const card=k=>{const href=k.href||'pack-view.html?id='+encodeURIComponent(k.id);
- return `<li class="card" data-id="${esc(k.id)}"><h3><a href="${href}">${esc(k.title)}</a></h3><p>${esc(k.summary)}</p><p class="meta">${esc(k.meta||`${k.contents.length} activities · ${k.minutes} min in all`)}</p>${chips(k)}<div class="actions"><a class="ghost" href="${href}">See the pack</a><a class="ghost" href="hosts.html">Get a host</a></div></li>`};
+ return `<li class="card" data-id="${esc(k.id)}"><h3><a href="${href}">${esc(k.title)}</a></h3><p>${esc(k.summary)}</p><p class="meta">${esc(k.meta||`${k.contents.length} activities · ${k.minutes} min in all`)}</p>${chips(k)}<div class="actions"><a class="ghost" href="${href}">See the pack</a><a class="ghost" href="hosts.html?place=${encodeURIComponent(k.places[0])}">Get a host</a></div></li>`};
 filterList({controls,items:[first,...PG.packs],match:agePlace,card,target:el('list'),count:el('count'),noun:'pack'});
 </script>
 </body>

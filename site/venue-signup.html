@@ -55,7 +55,7 @@ form.addEventListener('submit',e=>{e.preventDefault();sync();
  $('preview').innerHTML=`<section class="box profile" aria-labelledby="vp"><p class="sample-label">Preview only: not saved, sent or listed</p><h2 id="vp">${esc(name)}</h2><p class="meta">${esc(placeName(type))} · group of ${size}</p>${chips({ages,places:[type]})}
  <h3>Activities wanted</h3>${acts.length?`<ul>${acts.map(id=>`<li><a href="activity.html?id=${esc(id)}">${esc(activity(id).title)}</a></li>`).join('')}</ul>`:'<p>No specific activities chosen.</p>'}
  ${notes?`<h3>Notes</h3><p class="about">${esc(notes)}</p>`:''}</section>
- <h2>Matching sample hosts</h2><p>${match.length} fictional sample host${match.length===1?'':'s'} serve this kind of place and these ages${acts.length?', closest activity match first':''}.</p><ul class="cards">${match.map(H.card).join('')||'<li class="empty">No sample host matches yet.</li>'}</ul>`;
+ <h2>Matching sample hosts</h2><p>${match.length} fictional sample host${match.length===1?' serves':'s serve'} this kind of place and these ages${acts.length?', closest activity match first':''}.</p><ul class="cards">${match.map(H.card).join('')||'<li class="empty">No sample host matches yet.</li>'}</ul>`;
  $('preview').scrollIntoView({block:'start'});
 });
 sync();

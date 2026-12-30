@@ -1,0 +1,19 @@
+/* Packs, kits and printable pages. */
+.contents{padding-left:22px}.contents li{margin-bottom:14px}.contents h3,.contents p{margin-bottom:2px}
+.kit-section{border-top:1px solid #d6b36a80;margin-top:30px}
+.sheet{background:#fff;color:#000;border-radius:8px;padding:clamp(14px,4vw,36px);margin:18px 0}
+.sheet h2{color:#000;margin-top:0}
+.print-cards,.print-grid,.print-lines{list-style:none;padding:0;margin:0}
+.print-cards,.print-grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
+.print-cards li{border:1px dashed #000;padding:14px;min-height:120px;display:flex;align-items:center;justify-content:center;text-align:center}
+.print-grid{gap:12px}.print-grid li{border:2px solid #000;min-height:220px;display:flex;align-items:flex-end;justify-content:center;text-align:center;padding:8px}
+.print-list li{margin-bottom:10px}.print-lines li{border-bottom:1px solid #000;min-height:44px}
+@media(max-width:480px){.print-cards,.print-grid{grid-template-columns:1fr}}
+@media print{
+ @page{margin:.5in}
+ main.wrap{width:100%;margin:0}
+ .sheet{margin:0;padding:0;border-radius:0;break-after:page;page-break-after:always}
+ .sheet:last-child{break-after:auto;page-break-after:auto}
+ .sheet li{break-inside:avoid}
+ .print-cards,.print-grid{grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
+}

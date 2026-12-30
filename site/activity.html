@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="One Petalgenda activity: who it suits, what to prepare, and how to run it or get a host.">
+<title>Activity | Petalgenda</title>
+<link rel="stylesheet" href="shop.css"><link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="top-bar"><a class="wordmark" href="index.html" aria-label="Petalgenda home"><img src="petalgenda-icon.svg" alt=""><span><b>Petalgenda</b><small>by Nightshade Labs</small></span></a><nav class="pg-menu" aria-label="Site menu"><a href="index.html">Home</a><a href="activities.html" aria-current="page">Activities</a><a href="packs.html">Packs</a><a href="kits.html">Kits</a><a href="hosts.html">Shop Hosts</a><a href="become-host.html">Become a Host</a><a href="venue-signup.html">Venue Sign-Up</a><a href="box.html">Host-in-a-Box</a><a href="quick.html">Emergency Button</a><a href="team.html">Team Events</a><a href="party.html">Party Kits</a><a href="studio.html">Activity Studio</a><a href="guide.html">Planner Guide</a><a href="results.html">Pilot Results</a><a href="privacy.html">Privacy</a></nav></div>
+<main id="main" class="wrap">
+<div class="page-hero"><p class="eyebrow">Activity</p><h1>Activity</h1><p></p></div>
+<div id="detail"></div>
+</main>
+<div class="foot"><footer class="wrap tail"><span>Petalgenda · A Nightshade Labs project</span><nav class="footer-nav" aria-label="Footer navigation"><a href="mailto:nightshadelabshq@gmail.com">Contact Us</a><a href="privacy.html">Privacy Policy</a></nav><span class="copyright">© 2026 Nightshade Labs</span></footer></div>
+<script src="data.js"></script><script src="common.js"></script>
+<script>
+const {PG,esc,param,chips,activity,hostsFor,supplyText,name,activityCard}=P;
+const a=activity(param('id')),box=document.getElementById('detail'),hero=document.querySelector('.page-hero');
+if(!a){hero.querySelector('h1').textContent='Activity not found';box.innerHTML='<p><a href="activities.html">Browse all activities</a></p>';}
+else{
+ document.title=a.title+' | Petalgenda';
+ hero.querySelector('h1').textContent=a.title;hero.querySelector('h1+p').textContent=a.summary;
+ const hosts=hostsFor(a.id),id=encodeURIComponent(a.id);
+ box.innerHTML=`${chips(a)}<p class="meta">${a.minutes} minutes · ${a.min}–${a.max} people · ${esc(name(PG.kinds,a.kind))} · ${esc(a.energy)} energy${a.scored?' · team scores':''}</p>
+ <div class="two"><section class="box" aria-labelledby="self"><h2 id="self">Run it yourself</h2><p>The screen leads: what to set up, what to say, a timer and the finish. No hosting experience needed.</p><p class="actions"><a class="button" href="run.html?activity=${id}">Run it on screen</a></p></section>
+ <section class="box" aria-labelledby="hosted"><h2 id="hosted">Get a host</h2><p>${hosts.length?`${hosts.length} sample host${hosts.length>1?'s':''} especially enjoy${hosts.length>1?'':'s'} running this.`:'Browse sample hosts by age, place and area.'} Booking is a preview and is not available yet.</p><p class="actions"><a class="button" href="hosts.html?${hosts.length?'activity='+id:''}">Get a host</a></p></section></div>
+ <h2>Before you start</h2><p><strong>Supplies:</strong> ${esc(supplyText(a.supplies))}</p><p><strong>Set up:</strong> ${esc(a.setup)}</p><p><strong>Make it fit:</strong> ${esc(a.adapt)}</p><p><strong>Safety:</strong> ${esc(a.safety)}</p>
+ <h2>How it goes</h2><ol>${a.steps.map(s=>`<li><strong>${esc(s.title)}</strong> · ${s.minutes} min</li>`).join('')}</ol>
+ <p class="quiet">Sample content; not yet tested with live groups.</p>`;
+ const near=PG.activities.filter(x=>x.id!==a.id&&x.places.some(p=>a.places.includes(p))&&x.ages.some(g=>a.ages.includes(g))).sort((x,y)=>(y.kind===a.kind)-(x.kind===a.kind)).slice(0,3);
+ box.insertAdjacentHTML('beforeend',`<h2>You might also like</h2><ul class="cards">${near.map(activityCard).join('')}</ul>`);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+/* Host pages only. */
+.profile,.request{overflow-wrap:anywhere;min-width:0}
+.profile .about,.request dd{white-space:pre-line}
+.request dl{margin:0}.request dt{color:#d9c7a4;font-size:.9rem}.request dd{margin:0 0 8px}
+.form{grid-template-columns:minmax(0,1fr)}
+.form label,.form legend{min-width:0}
+.form .checks label{overflow-wrap:anywhere}
+.form input:disabled+span{opacity:.5}
+.form-error{font-weight:700;margin:0}
+.send{margin:18px 0}
+.card .sample-label{align-self:flex-start}

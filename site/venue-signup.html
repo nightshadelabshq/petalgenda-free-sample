@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Preview a venue profile and matching fictional sample hosts. Nothing is saved or sent.">
+<title>Venue Sign-Up | Petalgenda</title>
+<link rel="stylesheet" href="shop.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="hosts.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="top-bar"><a class="wordmark" href="index.html" aria-label="Petalgenda home"><img src="petalgenda-icon.svg" alt=""><span><b>Petalgenda</b><small>by Nightshade Labs</small></span></a><nav class="pg-menu" aria-label="Site menu"><a href="index.html">Home</a><a href="activities.html">Activities</a><a href="packs.html">Packs</a><a href="kits.html">Kits</a><a href="hosts.html">Shop Hosts</a><a href="become-host.html">Become a Host</a><a href="venue-signup.html" aria-current="page">Venue Sign-Up</a><a href="box.html">Host-in-a-Box</a><a href="quick.html">Emergency Button</a><a href="team.html">Team Events</a><a href="party.html">Party Kits</a><a href="studio.html">Activity Studio</a><a href="guide.html">Planner Guide</a><a href="results.html">Pilot Results</a><a href="privacy.html">Privacy</a></nav></div>
+<main id="main" class="wrap">
+<div class="page-hero"><p class="eyebrow">For venues</p><h1>Venue Sign-Up</h1><p>Describe a place and see which sample hosts would fit it.</p></div>
+<p class="quiet">Nothing on this page is saved or sent. Please use a made-up name, not a real one.</p>
+<form class="form" id="signup" novalidate autocomplete="off">
+<label>Venue name (made up)<input id="vName" maxlength="60"></label>
+<label>Venue type<select id="vType"></select></label>
+<fieldset><legend>Ages you serve</legend><div class="checks" id="vAges"></div></fieldset>
+<fieldset><legend>Activities wanted (optional)</legend><div class="checks" id="vActs"></div></fieldset>
+<label>Group size (number of people)<input id="vSize" type="number" min="1" max="500" step="1" inputmode="numeric"></label>
+<label>Notes (optional, no personal details)<textarea id="vNotes" rows="4" maxlength="600"></textarea></label>
+<p class="form-error" id="error" role="alert"></p>
+<p><button type="submit" class="button">Preview venue profile</button></p>
+</form>
+<div id="preview"></div>
+<p class="send"><button type="button" disabled>Sign-up is not available yet</button></p>
+<noscript><p class="empty">This page needs JavaScript.</p></noscript>
+</main>
+<div class="foot"><footer class="wrap tail"><span>Petalgenda · A Nightshade Labs project</span><nav class="footer-nav" aria-label="Footer navigation"><a href="mailto:nightshadelabshq@gmail.com">Contact Us</a><a href="privacy.html">Privacy Policy</a></nav><span class="copyright">© 2026 Nightshade Labs</span></footer></div>
+<script src="data.js"></script><script src="common.js"></script><script src="hosts.js"></script>
+<script>
+const {PG,esc,options,find,chips,activity,placeName}=P,H=P.hosts,$=id=>document.getElementById(id),form=$('signup');
+$('vType').innerHTML=options(PG.places,'Choose a venue type');
+$('vAges').innerHTML=H.checks(PG.ages,'age');
+$('vActs').innerHTML=H.checks([...PG.activities].sort((a,b)=>a.title.localeCompare(b.title)),'act');
+function sync(){
+ const place=find(PG.places,$('vType').value),ages=H.checked(form,'age').filter(a=>!place||place.ages.includes(a));
+ for(const i of form.querySelectorAll('[data-group=age]')){const ok=!place||place.ages.includes(i.value);i.disabled=!ok;i.parentElement.hidden=!ok;if(!ok)i.checked=false;}
+ for(const i of form.querySelectorAll('[data-group=act]')){
+  const a=activity(i.value),fits=(!place||a.places.includes(place.id))&&(!ages.length||a.ages.some(x=>ages.includes(x)));
+  i.parentElement.hidden=!fits;if(!fits)i.checked=false;
+ }
+}
+form.addEventListener('input',()=>{sync();$('preview').innerHTML='';$('error').textContent='';});
+form.addEventListener('submit',e=>{e.preventDefault();sync();
+ const name=$('vName').value.trim(),type=$('vType').value,ages=H.checked(form,'age'),acts=H.checked(form,'act'),size=Number($('vSize').value),notes=$('vNotes').value.trim();
+ let bad='';
+ if(!name)bad='Add a made-up venue name.';else if(!type)bad='Choose a venue type.';else if(!ages.length)bad='Choose at least one age group.';
+ else if(!Number.isInteger(size)||size<1||size>500)bad='Enter a group size from 1 to 500.';
+ $('error').textContent=bad;
+ if(bad){$('preview').innerHTML='';return;}
+ const overlap=h=>h.activities.filter(id=>acts.includes(id)).length;
+ const match=PG.hosts.filter(h=>h.places.includes(type)&&h.ages.some(a=>ages.includes(a))).sort((a,b)=>overlap(b)-overlap(a));
+ $('preview').innerHTML=`<section class="box profile" aria-labelledby="vp"><p class="sample-label">Preview only: not saved, sent or listed</p><h2 id="vp">${esc(name)}</h2><p class="meta">${esc(placeName(type))} · group of ${size}</p>${chips({ages,places:[type]})}
+ <h3>Activities wanted</h3>${acts.length?`<ul>${acts.map(id=>`<li><a href="activity.html?id=${esc(id)}">${esc(activity(id).title)}</a></li>`).join('')}</ul>`:'<p>No specific activities chosen.</p>'}
+ ${notes?`<h3>Notes</h3><p class="about">${esc(notes)}</p>`:''}</section>
+ <h2>Matching sample hosts</h2><p>${match.length} fictional sample host${match.length===1?'':'s'} serve this kind of place and these ages${acts.length?', closest activity match first':''}.</p><ul class="cards">${match.map(H.card).join('')||'<li class="empty">No sample host matches yet.</li>'}</ul>`;
+ $('preview').scrollIntoView({block:'start'});
+});
+sync();
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Browse original group activities by age group and kind of place, then run one yourself or get a host.">
+<title>Shop activities | Petalgenda</title>
+<link rel="stylesheet" href="shop.css"><link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="top-bar"><a class="wordmark" href="index.html" aria-label="Petalgenda home"><img src="petalgenda-icon.svg" alt=""><span><b>Petalgenda</b><small>by Nightshade Labs</small></span></a><nav class="pg-menu" aria-label="Site menu"><a href="index.html">Home</a><a href="activities.html" aria-current="page">Activities</a><a href="packs.html">Packs</a><a href="kits.html">Kits</a><a href="hosts.html">Shop Hosts</a><a href="become-host.html">Become a Host</a><a href="venue-signup.html">Venue Sign-Up</a><a href="box.html">Host-in-a-Box</a><a href="quick.html">Emergency Button</a><a href="team.html">Team Events</a><a href="party.html">Party Kits</a><a href="studio.html">Activity Studio</a><a href="guide.html">Planner Guide</a><a href="results.html">Pilot Results</a><a href="privacy.html">Privacy</a></nav></div>
+<main id="main" class="wrap">
+<div class="page-hero"><p class="eyebrow">Pick an activity · Get a host</p><h1>Pick an activity</h1><p>Every activity shows who it suits and where. Run it yourself with the screen leading, or choose a host who loves it.</p></div>
+<form class="filters no-print" role="search" onsubmit="return false">
+<label>Age group<select id="fAge"></select></label>
+<label>Kind of place<select id="fPlace"></select></label>
+<label>Kind of activity<select id="fKind"></select></label>
+<label>Time you have<select id="fTime"><option value="">Any length</option><option value="15">15 minutes or less</option><option value="20">20 minutes or less</option><option value="30">30 minutes or less</option></select></label>
+<label>Supplies<select id="fSupply"><option value="">Any</option><option value="none">No supplies needed</option></select></label>
+<label>Search by word<input id="fText" type="search" autocomplete="off"></label>
+<div class="wide"><button type="button" id="clearFilters">Clear filters</button></div>
+</form>
+<p id="count" role="status"></p>
+<ul class="cards" id="list"></ul>
+<noscript><p class="empty">This library needs JavaScript to list the activities.</p></noscript>
+</main>
+<div class="foot"><footer class="wrap tail"><span>Petalgenda · A Nightshade Labs project</span><nav class="footer-nav" aria-label="Footer navigation"><a href="mailto:nightshadelabshq@gmail.com">Contact Us</a><a href="privacy.html">Privacy Policy</a></nav><span class="copyright">© 2026 Nightshade Labs</span></footer></div>
+<script src="data.js"></script><script src="common.js"></script>
+<script>
+const {PG,options,filterList,activityCard,agePlace}=P;
+document.getElementById('fAge').innerHTML=options(PG.ages,'All ages');
+document.getElementById('fPlace').innerHTML=options(PG.places,'Any place');
+document.getElementById('fKind').innerHTML=options(PG.kinds,'Any kind');
+filterList({controls:{age:'fAge',place:'fPlace',kind:'fKind',time:'fTime',supply:'fSupply',q:'fText'},items:[...PG.activities].sort((a,b)=>a.title.localeCompare(b.title)),
+ match:(a,f)=>agePlace(a,f)&&(!f.kind||a.kind===f.kind)&&(!f.time||a.minutes<=+f.time)&&(f.supply!=='none'||!a.supplies.length)&&(!f.q||(a.title+' '+a.summary).toLowerCase().includes(f.q.toLowerCase())),
+ card:activityCard,target:document.getElementById('list'),count:document.getElementById('count'),noun:'activity',plural:'activities'});
+</script>
+</body>
+</html>

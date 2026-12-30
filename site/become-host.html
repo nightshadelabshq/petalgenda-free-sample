@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Preview what a Petalgenda host profile would look like. Nothing is saved or sent.">
+<title>Become a Host | Petalgenda</title>
+<link rel="stylesheet" href="shop.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="hosts.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="top-bar"><a class="wordmark" href="index.html" aria-label="Petalgenda home"><img src="petalgenda-icon.svg" alt=""><span><b>Petalgenda</b><small>by Nightshade Labs</small></span></a><nav class="pg-menu" aria-label="Site menu"><a href="index.html">Home</a><a href="activities.html">Activities</a><a href="packs.html">Packs</a><a href="kits.html">Kits</a><a href="hosts.html">Shop Hosts</a><a href="become-host.html" aria-current="page">Become a Host</a><a href="venue-signup.html">Venue Sign-Up</a><a href="box.html">Host-in-a-Box</a><a href="quick.html">Emergency Button</a><a href="team.html">Team Events</a><a href="party.html">Party Kits</a><a href="studio.html">Activity Studio</a><a href="guide.html">Planner Guide</a><a href="results.html">Pilot Results</a><a href="privacy.html">Privacy</a></nav></div>
+<main id="main" class="wrap">
+<div class="page-hero"><p class="eyebrow">For hosts</p><h1>Become a Host</h1><p>Try out a host profile and see how it would look.</p></div>
+<p class="quiet">Nothing on this page is saved or sent. Please use a made-up name, not a real one.</p>
+<form class="form" id="signup" novalidate autocomplete="off">
+<label>Display name (made up)<input id="hName" maxlength="60"></label>
+<label>Area (invented)<select id="hArea"></select></label>
+<fieldset><legend>Ages you would serve</legend><div class="checks" id="hAges"></div></fieldset>
+<fieldset><legend>Places you would serve</legend><div class="checks" id="hPlaces"></div><p>Bars and venues and Offices are for adult ages only.</p></fieldset>
+<fieldset><legend>Activities you most enjoy (up to 8)</legend><div class="checks" id="hActs"></div></fieldset>
+<label>Description<textarea id="hAbout" rows="5" maxlength="600"></textarea></label>
+<p class="form-error" id="error" role="alert"></p>
+<p><button type="submit" class="button">Preview my profile</button></p>
+</form>
+<div id="preview"></div>
+<p class="send"><button type="button" disabled>Sign-up is not available yet</button></p>
+<noscript><p class="empty">This page needs JavaScript.</p></noscript>
+</main>
+<div class="foot"><footer class="wrap tail"><span>Petalgenda · A Nightshade Labs project</span><nav class="footer-nav" aria-label="Footer navigation"><a href="mailto:nightshadelabshq@gmail.com">Contact Us</a><a href="privacy.html">Privacy Policy</a></nav><span class="copyright">© 2026 Nightshade Labs</span></footer></div>
+<script src="data.js"></script><script src="common.js"></script><script src="hosts.js"></script>
+<script>
+const {PG,options,find}=P,H=P.hosts,$=id=>document.getElementById(id),form=$('signup');
+$('hArea').innerHTML=options(H.areas,'Choose an area');
+$('hAges').innerHTML=H.checks(PG.ages,'age');
+$('hPlaces').innerHTML=H.checks(PG.places,'place');
+const sorted=[...PG.activities].sort((a,b)=>a.title.localeCompare(b.title));
+$('hActs').innerHTML=H.checks(sorted,'act');
+function sync(){
+ const ages=H.checked(form,'age'),places=H.checked(form,'place');
+ const adultPlace=places.some(p=>H.adultOnly.includes(p)),young=ages.some(a=>!H.adultAges.includes(a));
+ for(const i of form.querySelectorAll('[data-group=age]'))i.disabled=adultPlace&&!H.adultAges.includes(i.value);
+ for(const i of form.querySelectorAll('[data-group=place]'))i.disabled=young&&H.adultOnly.includes(i.value);
+ // Only offer activities that fit the chosen ages and places.
+ let n=H.checked(form,'act').length;
+ for(const i of form.querySelectorAll('[data-group=act]')){
+  const a=find(PG.activities,i.value),fits=(!ages.length||a.ages.some(x=>ages.includes(x)))&&(!places.length||a.places.some(x=>places.includes(x)));
+  if(!fits&&i.checked){i.checked=false;n--;}
+  i.parentElement.hidden=!fits;
+ }
+ for(const i of form.querySelectorAll('[data-group=act]'))i.disabled=!i.checked&&n>=8;
+}
+form.addEventListener('input',()=>{sync();$('preview').innerHTML='';$('error').textContent='';});
+form.addEventListener('submit',e=>{e.preventDefault();sync();
+ const h={id:'preview',name:$('hName').value.trim(),area:$('hArea').value,ages:H.checked(form,'age'),places:H.checked(form,'place'),activities:H.checked(form,'act'),about:$('hAbout').value.trim()};
+ const allows=p=>find(PG.places,p).ages;
+ let bad='';
+ if(!h.name)bad='Add a made-up display name.';else if(!h.area)bad='Choose an area.';
+ else if(!h.ages.length)bad='Choose at least one age group.';else if(!h.places.length)bad='Choose at least one place.';
+ else if(!h.places.every(p=>allows(p).some(a=>h.ages.includes(a)))||!h.ages.every(a=>h.places.some(p=>allows(p).includes(a))))bad='Some ages and places do not go together. Each place needs a suitable age, and each age a suitable place.';
+ else if(!h.activities.length)bad='Choose at least one activity.';else if(!h.about)bad='Add a short description.';
+ $('error').textContent=bad;
+ $('preview').innerHTML=bad?'':`<section class="box" aria-label="Preview of your host profile">${H.profile(h,{preview:true})}</section>`;
+ if(!bad)$('preview').scrollIntoView({block:'start'});
+});
+sync();
+</script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+// Event runner: setup, prompts, host cues, timer, scores, finish. Runs in the browser; sends nothing.
+// Address: run.html?activity=<id> | ?event=<id> | ?parts=<id,id>&people=<n>
+(function(){
+'use strict';
+const {PG,esc,find,param,activity,supplyText}=P;
+const stage=document.getElementById('stage'),hero=document.querySelector('.page-hero');
+
+function load(){
+ const ev=param('event')&&find(PG.events,param('event'));
+ if(ev)return {id:'event:'+ev.id,title:ev.title,summary:ev.summary,setup:ev.setup,supplies:ev.supplies,welcome:ev.welcome,goodbye:ev.goodbye,parts:ev.parts.map(activity).filter(Boolean)};
+ const ids=(param('parts')||param('activity')||'').split(',').slice(0,8);
+ const parts=ids.map(activity).filter(Boolean);
+ if(!parts.length)return null;
+ const one=parts.length===1&&!param('parts');
+ return {id:'parts:'+parts.map(a=>a.id).join(','),title:one?parts[0].title:'Your quick event',summary:one?parts[0].summary:parts.map(a=>a.title).join(', then '),
+  setup:parts.map(a=>a.setup),supplies:[...new Set(parts.flatMap(a=>a.supplies))],welcome:'',goodbye:'',parts};
+}
+const event=load();
+if(!event){
+ hero.querySelector('h1').textContent='Nothing to run yet';
+ stage.innerHTML='<p>Choose what to run first.</p><p class="actions"><a class="button" href="activities.html">Pick an activity</a><a class="ghost" href="box.html">Pick a complete event</a></p>';
+ return;
+}
+document.title='Run: '+event.title+' | Petalgenda';
+hero.querySelector('h1').textContent=event.title;hero.querySelector('h1+p').textContent=event.summary;
+
+const screens=[{type:'setup'},{type:'welcome'}];
+event.parts.forEach((a,i)=>{screens.push({type:'intro',a,i});a.steps.forEach((s,j)=>screens.push({type:'step',a,i,s,j}));});
+screens.push({type:'finish'});
+const scored=event.parts.some(a=>a.scored);
+const total=event.parts.reduce((n,a)=>n+a.minutes,0);
+let at=0,teams=[{name:'Team 1',score:0},{name:'Team 2',score:0}],left=0,ends=0,ticking=null;
+
+function stopClock(){if(ticking){left=Math.max(0,Math.round((ends-Date.now())/1000));clearInterval(ticking);ticking=null;}}
+function startClock(){if(ticking||left<=0)return;ends=Date.now()+left*1000;ticking=setInterval(tick,250);}
+function tick(){
+ const s=Math.max(0,Math.round((ends-Date.now())/1000));
+ showTime(s);
+ if(s===0){stopClock();clockButton();say('Time is up. Finish the sentence, then press Next.');}
+}
+const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+function showTime(s){const el=document.getElementById('clock');if(el)el.textContent=fmt(s);}
+function clockButton(){const b=document.getElementById('toggle');if(b)b.textContent=ticking?'Pause timer':(left?'Start timer':'Time is up');if(b)b.disabled=!left;}
+function say(t){const el=document.getElementById('announce');if(el)el.textContent=t;}
+
+function scoreboard(){
+ if(!scored)return '';
+ return `<section class="box scores" aria-labelledby="scoreTitle"><h2 id="scoreTitle">Scores</h2>${teams.map((t,i)=>`<div class="team" data-team="${i}"><input aria-label="Name of team ${i+1}" value="${esc(t.name)}" data-name="${i}" maxlength="24" autocomplete="off"><output aria-label="Points for team ${i+1}">${t.score}</output><button type="button" data-add="${i}">+1</button><button type="button" data-sub="${i}">−1</button></div>`).join('')}<div class="actions">${teams.length<4?'<button type="button" data-act="addteam">Add a team</button>':''}${teams.length>2?'<button type="button" data-act="removeteam">Remove last team</button>':''}</div></section>`;
+}
+const nav=(back,next)=>`<div class="actions run-nav">${back?'<button type="button" data-act="back">Back</button>':''}<button type="button" class="button" data-act="next">${next}</button></div>`;
+
+function draw(focus){
+ stopClock();
+ const x=screens[at];let h='';
+ if(x.type==='setup'){
+  h=`<h2 tabindex="-1">Get ready</h2><p>About ${total} minutes of activity, plus a few minutes to settle and finish. Tick each line when it is done. You do not need to have hosted before.</p><p><strong>Supplies:</strong> ${esc(supplyText(event.supplies))}</p><form class="form" onsubmit="return false"><fieldset><legend>Setup</legend>${['Find a space where everyone can hear you and sit or stand comfortably.',...new Set(event.setup),'Turn this screen so you can read it. If the group can see it, the large text is for them.'].map(t=>`<label class="check"><input type="checkbox"> <span>${esc(t)}</span></label>`).join('')}</fieldset></form><details><summary>Safety notes</summary><ul>${event.parts.map(a=>`<li>${esc(a.safety)}</li>`).join('')}</ul></details>${nav(false,'We are ready')}`;
+ }else if(x.type==='welcome'){
+  h=`<p class="eyebrow">Say this</p><h2 tabindex="-1" class="prompt">${esc(event.welcome||`Welcome, everyone. For the next ${total} minutes we are doing something together. Joining in can mean speaking, pointing, listening or passing.`)}</h2><p class="cue"><strong>Host cue:</strong> Smile, go slowly, and wait until people are looking before you press Next.</p>${nav(true,'Next')}`;
+ }else if(x.type==='intro'){
+  h=`<p class="eyebrow">${event.parts.length>1?`Part ${x.i+1} of ${event.parts.length} · `:''}${esc(x.a.title)} · ${x.a.minutes} minutes</p><h2 tabindex="-1" class="prompt">${esc(x.a.say)}</h2><p class="cue"><strong>Host cue:</strong> Read the line above aloud. ${x.a.scored?'Split into teams now. '+esc(x.a.scoring)+' ':''}If people need it easier: ${esc(x.a.adapt)}</p>${x.a.scored?scoreboard():''}${nav(true,'Start')}`;
+ }else if(x.type==='step'){
+  left=x.s.minutes*60;
+  h=`<p class="eyebrow">${esc(x.a.title)} · Step ${x.j+1} of ${x.a.steps.length}: ${esc(x.s.title)}</p><h2 tabindex="-1" class="prompt">${esc(x.s.prompt)}</h2><p class="cue"><strong>Host cue:</strong> ${esc(x.s.cue)}</p><div class="timer"><span id="clock" role="timer">${fmt(left)}</span><button type="button" id="toggle" data-act="toggle">Start timer</button><button type="button" data-act="more">Add 1 minute</button></div><p id="announce" role="status"></p>${x.a.scored?scoreboard():''}${nav(true,'Next')}`;
+ }else{
+  const top=Math.max(...teams.map(t=>t.score)),win=teams.filter(t=>t.score===top);
+  const result=!scored||top===0?'Everyone who joined in did this together.':win.length>1?`A tie: ${win.map(t=>t.name).join(' and ')} with ${top} points each.`:`${win[0].name} finishes ahead with ${top} point${top===1?'':'s'}.`;
+  h=`<p class="eyebrow">Finish</p><h2 tabindex="-1" class="prompt">${esc(event.goodbye||'That is our finish. Thank you for joining in. Tell the person next to you one moment you liked.')}</h2><p id="result"><strong>${esc(result)}</strong></p>${scored?`<ul>${teams.map(t=>`<li>${esc(t.name)}: ${t.score}</li>`).join('')}</ul>`:''}<p class="cue"><strong>Host cue:</strong> Thank people, put chairs and supplies back, and check nothing was left on the floor.</p><div class="actions"><button type="button" data-act="back">Back</button><button type="button" data-act="restart">Run it again</button><a class="button" href="activities.html">Pick another activity</a></div>`;
+ }
+ stage.innerHTML=`<p class="progress"><progress max="${screens.length-1}" value="${at}" aria-label="Progress through the event"></progress></p>${h}`;
+ if(focus){const t=stage.querySelector('h2');t.focus({preventScroll:true});stage.scrollIntoView();}
+}
+stage.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const act=b.dataset.act;
+ if(b.dataset.add!==undefined||b.dataset.sub!==undefined){
+  const i=+(b.dataset.add??b.dataset.sub);teams[i].score=Math.max(0,teams[i].score+(b.dataset.add!==undefined?1:-1));
+  stage.querySelector(`[data-team="${i}"] output`).textContent=teams[i].score;return;
+ }
+ if(act==='next'){at=Math.min(screens.length-1,at+1);draw(true);}
+ else if(act==='back'){at=Math.max(0,at-1);draw(true);}
+ else if(act==='restart'){at=0;teams.forEach(t=>t.score=0);draw(true);}
+ else if(act==='toggle'){ticking?stopClock():startClock();clockButton();}
+ else if(act==='more'){const run=!!ticking;stopClock();left+=60;showTime(left);say('');if(run)startClock();clockButton();}
+ else if(act==='addteam'||act==='removeteam'){
+  act==='addteam'?teams.push({name:`Team ${teams.length+1}`,score:0}):teams.pop();
+  stage.querySelector('.scores').outerHTML=scoreboard();
+ }
+});
+stage.addEventListener('input',e=>{const i=e.target.dataset.name;if(i!==undefined)teams[+i].name=e.target.value||`Team ${+i+1}`;});
+// Leaving in the middle loses the place and the scores, so ask first.
+addEventListener('beforeunload',e=>{if(at>0&&at<screens.length-1){e.preventDefault();e.returnValue='';}});
+draw(false);
+})();

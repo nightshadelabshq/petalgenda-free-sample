@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Say how many people, how long and what you have, and get something to start now.">
+<title>Emergency Button | Petalgenda</title>
+<link rel="stylesheet" href="shop.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="events.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="top-bar"><a class="wordmark" href="index.html" aria-label="Petalgenda home"><img src="petalgenda-icon.svg" alt=""><span><b>Petalgenda</b><small>by Nightshade Labs</small></span></a><nav class="pg-menu" aria-label="Site menu"><a href="index.html">Home</a><a href="activities.html">Activities</a><a href="packs.html">Packs</a><a href="kits.html">Kits</a><a href="hosts.html">Shop Hosts</a><a href="become-host.html">Become a Host</a><a href="venue-signup.html">Venue Sign-Up</a><a href="box.html">Host-in-a-Box</a><a href="quick.html" aria-current="page">Emergency Button</a><a href="team.html">Team Events</a><a href="party.html">Party Kits</a><a href="studio.html">Activity Studio</a><a href="guide.html">Planner Guide</a><a href="results.html">Pilot Results</a><a href="privacy.html">Privacy</a></nav></div>
+<main id="main" class="wrap">
+<div class="page-hero"><p class="eyebrow">Need something right now?</p><h1>Emergency Button</h1><p>Say who is here and what you have. Press the button. Start.</p></div>
+<form class="filters no-print" id="quick" novalidate>
+<label>Number of people<input id="qPeople" type="number" inputmode="numeric" min="1" max="200" step="1" autocomplete="off"></label>
+<label>Minutes available<select id="qMinutes"><option>5</option><option>10</option><option>15</option><option selected>20</option><option>30</option><option>45</option><option>60</option></select></label>
+<label>Age group (optional)<select id="qAge"></select></label>
+<label>Kind of place (optional)<select id="qPlace"></select></label>
+<fieldset class="wide supplies"><legend>Supplies on hand</legend><div id="qSupplies"></div></fieldset>
+<div class="wide"><button type="submit" class="button big">Start something now</button></div>
+</form>
+<div id="pick" aria-live="polite"></div>
+<noscript><p class="empty">The Emergency Button needs JavaScript.</p></noscript>
+</main>
+<div class="foot"><footer class="wrap tail"><span>Petalgenda · A Nightshade Labs project</span><nav class="footer-nav" aria-label="Footer navigation"><a href="mailto:nightshadelabshq@gmail.com">Contact Us</a><a href="privacy.html">Privacy Policy</a></nav><span class="copyright">© 2026 Nightshade Labs</span></footer></div>
+<script src="data.js"></script><script src="common.js"></script>
+<script src="quick.js"></script>
+<script>
+(function(){
+const {PG,esc,options,chips,supplyText}=P;
+const $=id=>document.getElementById(id),out=$('pick');
+$('qAge').innerHTML=options(PG.ages,'Any age');
+$('qPlace').innerHTML=options(PG.places,'Any place');
+$('qSupplies').innerHTML=PG.supplies.map(s=>`<label class="check"><input type="checkbox" value="${esc(s.id)}"> <span>${esc(s.name)}</span></label>`).join('');
+let last='';
+const read=()=>({people:Number($('qPeople').value),minutes:+$('qMinutes').value,age:$('qAge').value,place:$('qPlace').value,places:PG.places,supplies:[...document.querySelectorAll('#qSupplies input:checked')].map(i=>i.value)});
+function advice(t){
+ if(t.what==='minutes')return `Allow ${t.value} minutes.`;
+ if(t.what==='people')return t.value<$('qPeople').value?`Make groups of ${t.value} or fewer and run it per group.`:`Gather at least ${t.value} people.`;
+ if(t.what==='supplies')return `Find: ${supplyText(t.value)}.`;
+ if(t.what==='age')return 'Set age group to Any age.';
+ return 'Set kind of place to Any place.';
+}
+function show(){
+ const c=read();
+ if(!Number.isInteger(c.people)||c.people<1){out.innerHTML='<p class="empty">Enter the number of people as a whole number, 1 or more.</p>';$('qPeople').focus();return;}
+ const plan=Quick.pick(PG.activities,c,Math.random,last);
+ if(!plan){
+  const tips=Quick.loosen(PG.activities,c).map(advice);
+  out.innerHTML=`<div class="empty"><h2>Nothing fits all of that</h2>${tips.length?`<p>Try one of these:</p><ul>${tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:'<p>Loosen two things at once: allow more time, tick more supplies, or clear the age and place.</p>'}</div>`;
+ }else{
+  const only=plan.key===last;last=plan.key;
+  const run=`run.html?parts=${plan.parts.map(a=>encodeURIComponent(a.id)).join(',')}&people=${c.people}`;
+  out.innerHTML=`<section class="box" aria-labelledby="chosen"><h2 id="chosen" tabindex="-1">${esc(plan.parts.map(a=>a.title).join(', then '))}</h2><p class="meta">${plan.minutes} minutes · ${c.people} ${c.people===1?'person':'people'} · ${esc(supplyText([...new Set(plan.parts.flatMap(a=>a.supplies))]))}</p>${chips({ages:plan.ages,places:c.place?[c.place]:plan.places})}<ol>${plan.parts.map(a=>`<li><strong>${esc(a.title)}</strong> · ${a.minutes} min. ${esc(a.summary)}</li>`).join('')}</ol>${only?'<p>This is the only choice that fits. Loosen something to see others.</p>':''}<div class="actions"><a class="button" href="${run}">Start</a><button type="button" id="again">Try another</button></div></section>`;
+  $('again').addEventListener('click',show);
+ }
+ const h=out.querySelector('h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}
+ out.scrollIntoView({block:'nearest'});
+}
+$('quick').addEventListener('submit',e=>{e.preventDefault();show();});
+$('quick').addEventListener('input',()=>{out.innerHTML='';last='';});
+})();
+</script>
+</body>
+</html>

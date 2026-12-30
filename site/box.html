@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Complete 40 to 90 minute events for first-time hosts, led from the screen.">
+<title>Host-in-a-Box | Petalgenda</title>
+<link rel="stylesheet" href="shop.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="events.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="top-bar"><a class="wordmark" href="index.html" aria-label="Petalgenda home"><img src="petalgenda-icon.svg" alt=""><span><b>Petalgenda</b><small>by Nightshade Labs</small></span></a><nav class="pg-menu" aria-label="Site menu"><a href="index.html">Home</a><a href="activities.html">Activities</a><a href="packs.html">Packs</a><a href="kits.html">Kits</a><a href="hosts.html">Shop Hosts</a><a href="become-host.html">Become a Host</a><a href="venue-signup.html">Venue Sign-Up</a><a href="box.html" aria-current="page">Host-in-a-Box</a><a href="quick.html">Emergency Button</a><a href="team.html">Team Events</a><a href="party.html">Party Kits</a><a href="studio.html">Activity Studio</a><a href="guide.html">Planner Guide</a><a href="results.html">Pilot Results</a><a href="privacy.html">Privacy</a></nav></div>
+<main id="main" class="wrap">
+<div class="page-hero"><p class="eyebrow">Never hosted before?</p><h1>Host-in-a-Box</h1><p>Each box is a whole event, from setup to goodbye. Pick one and the screen leads you through it.</p></div>
+<section class="box" aria-labelledby="how"><h2 id="how">How it goes</h2><ol>
+<li><strong>Setup:</strong> a checklist to tick before people arrive.</li>
+<li><strong>Prompts:</strong> large lines to read aloud or show to the room.</li>
+<li><strong>Host cues:</strong> short tips meant only for you.</li>
+<li><strong>Timer:</strong> start, pause or add a minute at each step.</li>
+<li><strong>Scores:</strong> appear when a part has teams and points.</li>
+<li><strong>Finish:</strong> a closing line to read, the result and a tidy-up reminder.</li></ol>
+<p class="actions"><a class="ghost" href="team.html">20-minute team events</a><a class="ghost" href="party.html">Party kits</a><a class="ghost" href="quick.html">Emergency Button</a></p></section>
+<h2>Pick your box</h2>
+<form class="filters no-print" role="search" onsubmit="return false">
+<label>Age group<select id="fAge"></select></label>
+<label>Kind of place<select id="fPlace"></select></label>
+<div class="wide"><button type="button" id="clearFilters">Clear filters</button></div>
+</form>
+<p id="count" role="status"></p>
+<ul class="cards" id="list"></ul>
+<noscript><p class="empty">This page needs JavaScript to list the events.</p></noscript>
+</main>
+<div class="foot"><footer class="wrap tail"><span>Petalgenda · A Nightshade Labs project</span><nav class="footer-nav" aria-label="Footer navigation"><a href="mailto:nightshadelabshq@gmail.com">Contact Us</a><a href="privacy.html">Privacy Policy</a></nav><span class="copyright">© 2026 Nightshade Labs</span></footer></div>
+<script src="data.js"></script><script src="common.js"></script>
+<script src="events.js"></script>
+<script>PGEvents.list("box","box","boxes");</script>
+</body>
+</html>

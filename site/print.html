@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Printable pages for free Petalgenda kits.">
+<title>Printable pages | Petalgenda</title>
+<link rel="stylesheet" href="shop.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="packs.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="top-bar"><a class="wordmark" href="index.html" aria-label="Petalgenda home"><img src="petalgenda-icon.svg" alt=""><span><b>Petalgenda</b><small>by Nightshade Labs</small></span></a><nav class="pg-menu" aria-label="Site menu"><a href="index.html">Home</a><a href="activities.html">Activities</a><a href="packs.html">Packs</a><a href="kits.html" aria-current="page">Kits</a><a href="hosts.html">Shop Hosts</a><a href="become-host.html">Become a Host</a><a href="venue-signup.html">Venue Sign-Up</a><a href="box.html">Host-in-a-Box</a><a href="quick.html">Emergency Button</a><a href="team.html">Team Events</a><a href="party.html">Party Kits</a><a href="studio.html">Activity Studio</a><a href="guide.html">Planner Guide</a><a href="results.html">Pilot Results</a><a href="privacy.html">Privacy</a></nav></div>
+<main id="main" class="wrap">
+<div class="page-hero"><p class="eyebrow">Free printable</p><h1>Printable pages</h1><p></p></div>
+<div id="detail"></div>
+<noscript><p class="empty">This page needs JavaScript to list its contents.</p></noscript>
+</main>
+<div class="foot"><footer class="wrap tail"><span>Petalgenda · A Nightshade Labs project</span><nav class="footer-nav" aria-label="Footer navigation"><a href="mailto:nightshadelabshq@gmail.com">Contact Us</a><a href="privacy.html">Privacy Policy</a></nav><span class="copyright">© 2026 Nightshade Labs</span></footer></div>
+<script src="data.js"></script><script src="common.js"></script>
+<script>
+const {PG,esc,param,chips,find}=P;
+const k=find(PG.printKits,param('id')),box=document.getElementById('detail'),hero=document.querySelector('.page-hero');
+const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
+function body(s){
+ if(s.type==='list')return `<ol class="print-list">${li(s.items)}</ol>`;
+ if(s.type==='lines')return `<ul class="print-lines">${li(s.items)}</ul>`;
+ return `<ul class="print-${s.type==='grid'?'grid':'cards'}" style="--cols:${Number(s.cols)||2}">${li(s.items)}</ul>`;
+}
+if(!k||!k.free){hero.querySelector('h1').textContent='Not available';box.innerHTML='<p>These printable pages are not available.</p><p><a href="kits.html">Browse all kits</a></p>';}
+else{
+ document.title=k.title+' | Petalgenda';
+ hero.querySelector('h1').textContent=k.title;hero.querySelector('h1+p').textContent=k.summary;
+ hero.classList.add('no-print');
+ box.innerHTML=`<div class="no-print">${chips(k)}<p class="actions"><button type="button" id="print">Print</button><a class="ghost" href="kit.html?id=${encodeURIComponent(k.id)}">Back to the kit</a><a class="ghost" href="hosts.html">Get a host</a></p></div>
+ ${k.sheets.map(s=>`<section class="sheet"><h2>${esc(s.heading)}</h2><p>${esc(s.note)}</p>${body(s)}</section>`).join('')}`;
+ document.getElementById('print').addEventListener('click',()=>window.print());
+}
+</script>
+</body>
+</html>

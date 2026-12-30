@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Printable kits and item kits for group activities, filtered by age and place.">
+<title>Kits | Petalgenda</title>
+<link rel="stylesheet" href="shop.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="packs.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="top-bar"><a class="wordmark" href="index.html" aria-label="Petalgenda home"><img src="petalgenda-icon.svg" alt=""><span><b>Petalgenda</b><small>by Nightshade Labs</small></span></a><nav class="pg-menu" aria-label="Site menu"><a href="index.html">Home</a><a href="activities.html">Activities</a><a href="packs.html">Packs</a><a href="kits.html" aria-current="page">Kits</a><a href="hosts.html">Shop Hosts</a><a href="become-host.html">Become a Host</a><a href="venue-signup.html">Venue Sign-Up</a><a href="box.html">Host-in-a-Box</a><a href="quick.html">Emergency Button</a><a href="team.html">Team Events</a><a href="party.html">Party Kits</a><a href="studio.html">Activity Studio</a><a href="guide.html">Planner Guide</a><a href="results.html">Pilot Results</a><a href="privacy.html">Privacy</a></nav></div>
+<main id="main" class="wrap">
+<div class="page-hero"><p class="eyebrow">Print it or unpack it</p><h1>Kits</h1><p>Printable kits are pages you print. Item kits are boxes of physical supplies.</p></div>
+<form class="filters no-print" role="search" aria-label="Filter kits" onsubmit="return false">
+<label>Age group<select id="fAge"></select></label>
+<label>Kind of place<select id="fPlace"></select></label>
+<div class="wide"><button type="button" id="clearFilters">Clear filters</button></div>
+</form>
+<section aria-labelledby="printH"><h2 id="printH">Printable kits</h2><p>Pages to print. Some are free to print now.</p><p id="printCount" role="status"></p><ul class="cards" id="printList"></ul></section>
+<section class="kit-section" aria-labelledby="itemH"><h2 id="itemH">Item kits</h2><p>Physical supplies in a box, with a short list of what you bring. These are previews and cannot be bought yet.</p><p id="itemCount" role="status"></p><ul class="cards" id="itemList"></ul></section>
+<noscript><p class="empty">This page needs JavaScript to list its contents.</p></noscript>
+</main>
+<div class="foot"><footer class="wrap tail"><span>Petalgenda · A Nightshade Labs project</span><nav class="footer-nav" aria-label="Footer navigation"><a href="mailto:nightshadelabshq@gmail.com">Contact Us</a><a href="privacy.html">Privacy Policy</a></nav><span class="copyright">© 2026 Nightshade Labs</span></footer></div>
+<script src="data.js"></script><script src="common.js"></script>
+<script>
+const {PG,esc,chips,options,filterList,agePlace}=P;
+document.getElementById('fAge').innerHTML=options(PG.ages,'All ages');
+document.getElementById('fPlace').innerHTML=options(PG.places,'Any place');
+const controls={age:'fAge',place:'fPlace'},el=id=>document.getElementById(id);
+
+const card=k=>{const href='kit.html?id='+encodeURIComponent(k.id),pages=k.prints&&k.prints.reduce((n,p)=>n+p.pages,0);
+ const meta=k.prints?`${pages} page${pages===1?'':'s'} · ${k.free?'Free to print':'Buying is not available yet'}`:'Box of supplies · Buying is not available yet';
+ return `<li class="card" data-id="${esc(k.id)}"><h3><a href="${href}">${esc(k.title)}</a></h3><p>${esc(k.summary)}</p><p class="meta">${meta}</p>${chips(k)}<div class="actions"><a class="ghost" href="${href}">See the kit</a><a class="ghost" href="hosts.html">Get a host</a></div></li>`};
+filterList({controls,items:PG.printKits,match:agePlace,card,target:el('printList'),count:el('printCount'),noun:'printable kit'});
+filterList({controls,items:PG.itemKits,match:agePlace,card,target:el('itemList'),count:el('itemCount'),noun:'item kit'});
+</script>
+</body>
+</html>

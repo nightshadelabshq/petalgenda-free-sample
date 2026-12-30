@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Preview what a booking request to a sample Petalgenda host would contain. Nothing is sent.">
+<title>Preview a booking | Petalgenda</title>
+<link rel="stylesheet" href="shop.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="hosts.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="top-bar"><a class="wordmark" href="index.html" aria-label="Petalgenda home"><img src="petalgenda-icon.svg" alt=""><span><b>Petalgenda</b><small>by Nightshade Labs</small></span></a><nav class="pg-menu" aria-label="Site menu"><a href="index.html">Home</a><a href="activities.html">Activities</a><a href="packs.html">Packs</a><a href="kits.html">Kits</a><a href="hosts.html" aria-current="page">Shop Hosts</a><a href="become-host.html">Become a Host</a><a href="venue-signup.html">Venue Sign-Up</a><a href="box.html">Host-in-a-Box</a><a href="quick.html">Emergency Button</a><a href="team.html">Team Events</a><a href="party.html">Party Kits</a><a href="studio.html">Activity Studio</a><a href="guide.html">Planner Guide</a><a href="results.html">Pilot Results</a><a href="privacy.html">Privacy</a></nav></div>
+<main id="main" class="wrap">
+<div class="page-hero"><p class="eyebrow">Booking preview</p><h1>Book this activity</h1><p>See what a request would look like. Nothing is saved or sent.</p></div>
+<div id="detail"></div>
+<noscript><p class="empty">This page needs JavaScript.</p></noscript>
+</main>
+<div class="foot"><footer class="wrap tail"><span>Petalgenda · A Nightshade Labs project</span><nav class="footer-nav" aria-label="Footer navigation"><a href="mailto:nightshadelabshq@gmail.com">Contact Us</a><a href="privacy.html">Privacy Policy</a></nav><span class="copyright">© 2026 Nightshade Labs</span></footer></div>
+<script src="data.js"></script><script src="common.js"></script><script src="hosts.js"></script>
+<script>
+const {PG,esc,param,options,activity,placeName}=P,H=P.hosts,box=document.getElementById('detail');
+const h=H.host(param('host'));
+if(!h){box.innerHTML=`<p class="empty">${param('host')?'That link does not match a sample host.':'No host is chosen yet.'} Pick one to preview a booking.</p><ul>${PG.hosts.filter(x=>!activity(param('activity'))||x.activities.includes(param('activity'))).map(x=>`<li><a href="host.html?id=${esc(x.id)}">${esc(x.name)}</a></li>`).join('')}</ul><p><a href="hosts.html">Browse all sample hosts</a></p>`;}
+else{
+ const acts=h.activities.map(activity).filter(Boolean),wanted=param('activity'),start=acts.find(a=>a.id===wanted);
+ box.innerHTML=`<p class="sample-label">Sample host (fictional)</p><p>Host: <a href="host.html?id=${esc(h.id)}">${esc(h.name)}</a></p>
+ ${start?'':`<p class="empty">${wanted?'This host does not have that activity on their list.':'No activity is chosen yet.'} Choose one of theirs below.</p>`}
+ <form class="form" id="book" novalidate autocomplete="off">
+ <label>Activity<select id="bActivity">${options(acts.map(a=>({id:a.id,name:a.title})),'Choose an activity',start?start.id:'')}</select></label>
+ <label>Kind of place<select id="bPlace"></select></label>
+ <label>Group size (number of people)<input id="bSize" type="number" min="1" step="1" inputmode="numeric" aria-describedby="sizeHint"></label><p id="sizeHint"></p>
+ <label>Preferred time of day<select id="bPart">${options(H.dayParts.map(d=>({id:d,name:d})),'Choose a time of day')}</select></label>
+ <p class="form-error" id="error" role="alert"></p>
+ <p><button type="submit" class="button">Preview request</button></p></form>
+ <div id="preview" aria-live="polite"></div>
+ <p class="send"><button type="button" disabled>Sending booking requests is not available yet</button></p>`;
+ const $=id=>document.getElementById(id);
+ const sync=()=>{const a=activity($('bActivity').value),keep=$('bPlace').value;
+  const places=h.places.filter(p=>!a||a.places.includes(p));
+  $('bPlace').innerHTML=options(places.map(p=>({id:p,name:placeName(p)})),'Choose a place',places.includes(keep)?keep:'');
+  $('sizeHint').textContent=a?`This activity suits ${a.min} to ${a.max} people.`:'';};
+ sync();
+ $('book').addEventListener('input',e=>{if(e.target.id==='bActivity')sync();$('preview').innerHTML='';$('error').textContent='';});
+ $('book').addEventListener('submit',e=>{e.preventDefault();
+  const a=activity($('bActivity').value),place=$('bPlace').value,size=Number($('bSize').value),part=$('bPart').value;
+  let bad='';
+  if(!a)bad='Choose an activity.';else if(!place)bad='Choose a kind of place.';
+  else if(!Number.isInteger(size)||size<a.min||size>a.max)bad=`Enter a group size from ${a.min} to ${a.max}.`;
+  else if(!part)bad='Choose a time of day.';
+  $('error').textContent=bad;
+  $('preview').innerHTML=bad?'':`<section class="box request" aria-labelledby="rq"><h2 id="rq">Request preview (not sent)</h2><dl><dt>Host</dt><dd>${esc(h.name)} (fictional sample)</dd><dt>Activity</dt><dd>${esc(a.title)}</dd><dt>Place</dt><dd>${esc(placeName(place))}</dd><dt>Group size</dt><dd>${size} people</dd><dt>Preferred time</dt><dd>${esc(part)}</dd></dl></section>`;
+ });
+}
+</script>
+</body>
+</html>

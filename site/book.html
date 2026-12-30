@@ -9,7 +9,7 @@
 </head>
 <body class="new">
 <a class="skip" href="#main">Skip to content</a>
-<div class="top-bar"><a class="wordmark" href="index.html" aria-label="Petalgenda home"><img src="petalgenda-icon.svg" alt=""><span><b>Petalgenda</b><small>by Nightshade Labs</small></span></a><button type="button" class="all-pages" aria-expanded="false" onclick="this.setAttribute('aria-expanded',this.parentNode.classList.toggle('menu-open'))">All pages</button><nav class="pg-menu" aria-label="Site menu"><a href="index.html">Home</a><a href="activities.html">Activities</a><a href="packs.html">Packs</a><a href="kits.html">Kits</a><a href="hosts.html" aria-current="page">Shop Hosts</a><a href="become-host.html">Become a Host</a><a href="venue-signup.html">Venue Sign-Up</a><a href="box.html">Host-in-a-Box</a><a href="quick.html">Emergency Button</a><a href="team.html">Team Events</a><a href="party.html">Party Kits</a><a href="studio.html">Activity Studio</a><a href="guide.html">Planner Guide</a><a href="results.html">Pilot Results</a><a href="privacy.html">Privacy</a></nav></div>
+<div class="top-bar"><a class="wordmark" href="index.html" aria-label="Petalgenda home"><img src="petalgenda-icon.svg" alt=""><span><b>Petalgenda</b><small>by Nightshade Labs</small></span></a><button type="button" class="all-pages" aria-expanded="false" onclick="this.setAttribute('aria-expanded',this.parentNode.classList.toggle('menu-open'))">All pages</button><nav class="pg-menu" aria-label="Site menu"><a href="index.html">Home</a><a href="place.html">By Place</a><a href="activities.html">Activities</a><a href="packs.html">Packs</a><a href="kits.html">Kits</a><a href="hosts.html" aria-current="page">Shop Hosts</a><a href="become-host.html">Become a Host</a><a href="venue-signup.html">Venue Sign-Up</a><a href="box.html">Host-in-a-Box</a><a href="quick.html">Emergency Button</a><a href="team.html">Team Events</a><a href="party.html">Party Kits</a><a href="studio.html">Activity Studio</a><a href="guide.html">Planner Guide</a><a href="results.html">Pilot Results</a><a href="privacy.html">Privacy</a></nav></div>
 <main id="main" class="wrap">
 <div class="page-hero"><p class="eyebrow">Booking preview</p><h1>Book this activity</h1><p>See what a request would look like. Nothing is saved or sent.</p></div>
 <div id="detail"></div>
@@ -20,7 +20,42 @@
 <script>
 const {PG,esc,param,options,activity,placeName}=P,H=P.hosts,box=document.getElementById('detail');
 const h=H.host(param('host'));
-if(!h){box.innerHTML=`<p class="empty">${param('host')?'That link does not match a sample host.':'No host is chosen yet.'} Pick one to preview a booking.</p><ul>${PG.hosts.filter(x=>!activity(param('activity'))||x.activities.includes(param('activity'))).map(x=>`<li><a href="book.html?host=${esc(x.id)}${activity(param('activity'))?'&amp;activity='+esc(param('activity')):''}">${esc(x.name)}</a> (fictional)</li>`).join('')}</ul><p><a class="back" href="hosts.html">Browse all sample hosts</a></p>`;}
+// With no host chosen, help pick one. The activity, age and place in the address are carried through.
+function chooser(){
+ const {chips,find,filterList,agePlace,carry}=P,wanted=activity(param('activity')),hero=document.querySelector('.page-hero');
+ hero.querySelector('h1').textContent='Choose a host';
+ hero.querySelector('h1+p').textContent='Then preview what a request would look like. Nothing is saved or sent.';
+ const listing=wanted?PG.hosts.filter(x=>x.activities.includes(wanted.id)):PG.hosts;
+ const asked={age:find(PG.ages,param('age'))?param('age'):'',place:find(PG.places,param('place'))?param('place'):''};
+ const allHosts=f=>`book.html${carry(f)?'?'+carry(f).slice(1):''}`;
+ box.innerHTML=`${param('host')?'<p class="empty">That link does not match a sample host. Choose one below.</p>':''}
+ ${wanted?`<p>You picked <strong>${esc(wanted.title)}</strong>. ${listing.length?'These sample hosts list it.':''} <a href="activities.html${carry(asked)?'?'+esc(carry(asked).slice(1)):''}">Pick a different activity</a>.</p>`
+  :`<p>Pick an activity first, so your preview is ready to fill in. <a href="activities.html${carry(asked)?'?'+esc(carry(asked).slice(1)):''}">Pick an activity</a>.</p>`}
+ ${listing.length?`<form class="filters no-print" role="search" aria-label="Filter hosts" id="filters">
+ <label>Age group<select id="fAge"></select></label><label>Kind of place<select id="fPlace"></select></label>
+ <div class="wide"><button type="button" id="clearFilters">Clear filters</button></div></form>`:''}
+ <div id="none" class="empty" hidden></div>
+ ${listing.length?'<h2>Sample hosts</h2><p id="count" role="status"></p><ul class="cards" id="list"></ul>':''}
+ <p><a class="back" href="hosts.html">Browse all sample hosts</a></p>`;
+ const $=id=>document.getElementById(id),none=$('none');
+ const offer=(text,f)=>{none.hidden=!text;none.innerHTML=text?`<p>${esc(text)}</p><p class="actions"><a class="ghost" href="${esc(allHosts(f))}">Show all sample hosts</a></p>`:'';};
+ if(!listing.length){offer(`No sample host lists ${wanted.title} yet.`,asked);return;}
+ $('filters').addEventListener('submit',e=>e.preventDefault());
+ $('fAge').innerHTML=options(PG.ages,'All ages');$('fPlace').innerHTML=options(PG.places,'Any place');
+ // With an activity chosen, the age and place must also be ones that activity suits.
+ const match=(x,f)=>agePlace(x,f)&&(!wanted||agePlace(wanted,f));
+ const card=(x,f)=>{const tail=(wanted?'&activity='+encodeURIComponent(wanted.id):'')+carry(f),profile=esc('host.html?id='+x.id+tail);
+  return `<li class="card" data-id="${esc(x.id)}"><p class="sample-label">Sample host (fictional)</p><h3><a href="${profile}">${esc(x.name)}</a></h3><p>${esc(x.headline)}</p><p class="meta">${esc(x.area)}</p>${chips(x)}<div class="actions"><a class="button" href="${esc('book.html?host='+x.id+tail)}" aria-label="Preview booking with ${esc(x.name)}">Preview booking</a><a class="ghost" href="${profile}" aria-label="See profile of ${esc(x.name)}">See profile</a></div></li>`;};
+ filterList({controls:{age:'fAge',place:'fPlace'},keep:()=>wanted?{activity:wanted.id}:{},items:listing,match,card,target:$('list'),count:$('count'),noun:'sample host',page:12});
+ // When nobody who lists the activity matches, the message replaces the empty list.
+ const check=()=>{const f={age:$('fAge').value,place:$('fPlace').value},empty=!!wanted&&!listing.some(x=>match(x,f));
+  offer(empty?`No sample host who lists ${wanted.title} matches these filters.`:'',{});
+  for(const el of [$('count').previousElementSibling,$('count'),$('list')])el.hidden=empty;};
+ for(const id of ['fAge','fPlace'])$(id).addEventListener('change',check);
+ $('clearFilters').addEventListener('click',check);
+ check();
+}
+if(!h)chooser();
 else{
  const acts=h.activities.map(activity).filter(Boolean),wanted=param('activity'),start=acts.find(a=>a.id===wanted);
  box.innerHTML=`<p class="sample-label">Sample host (fictional)</p><p>Host: <a href="host.html?id=${esc(h.id)}">${esc(h.name)}</a></p>

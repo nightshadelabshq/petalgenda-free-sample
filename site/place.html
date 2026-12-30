@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Start with your kind of place: activities, complete events, packs, kits and fictional sample hosts that suit it.">
+<title>By Place | Petalgenda</title>
+<link rel="stylesheet" href="shop.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="hosts.css"><link rel="stylesheet" href="packs.css"><link rel="stylesheet" href="events.css">
+<style>.ages a[aria-current]{background:#d6b36a;color:#2a1420}</style>
+</head>
+<body class="new">
+<a class="skip" href="#main">Skip to content</a>
+<div class="top-bar"><a class="wordmark" href="index.html" aria-label="Petalgenda home"><img src="petalgenda-icon.svg" alt=""><span><b>Petalgenda</b><small>by Nightshade Labs</small></span></a><button type="button" class="all-pages" aria-expanded="false" onclick="this.setAttribute('aria-expanded',this.parentNode.classList.toggle('menu-open'))">All pages</button><nav class="pg-menu" aria-label="Site menu"><a href="index.html">Home</a><a href="place.html" aria-current="page">By Place</a><a href="activities.html">Activities</a><a href="packs.html">Packs</a><a href="kits.html">Kits</a><a href="hosts.html">Shop Hosts</a><a href="become-host.html">Become a Host</a><a href="venue-signup.html">Venue Sign-Up</a><a href="box.html">Host-in-a-Box</a><a href="quick.html">Emergency Button</a><a href="team.html">Team Events</a><a href="party.html">Party Kits</a><a href="studio.html">Activity Studio</a><a href="guide.html">Planner Guide</a><a href="results.html">Pilot Results</a><a href="privacy.html">Privacy</a></nav></div>
+<main id="main" class="wrap">
+<div class="page-hero"><p class="eyebrow">Start where you are</p><h1>By Place</h1><p>Choose your kind of place to see what suits it, then run it yourself or get a host.</p></div>
+<div id="detail"></div>
+<noscript><p class="empty">This page needs JavaScript to list its contents.</p></noscript>
+</main>
+<div class="foot"><footer class="wrap tail"><span>Petalgenda · A Nightshade Labs project</span><nav class="footer-nav" aria-label="Footer navigation"><a href="mailto:nightshadelabshq@gmail.com">Contact Us</a><a href="privacy.html">Privacy Policy</a></nav><span class="copyright">© 2026 Nightshade Labs</span></footer></div>
+<script src="data.js"></script><script src="common.js"></script><script src="hosts.js"></script><script src="events.js"></script>
+<script>
+const {PG,esc,param,chips,find,hostsFor,hostLink,carry,activityCard,ageName,agePlace}=P,H=P.hosts;
+const box=document.getElementById('detail'),hero=document.querySelector('.page-hero'),place=find(PG.places,param('place'));
+const firstPack={id:'ready-to-run-01',href:'pack.html',title:'Ready-to-Run Activity Pack 01',summary:'Six seated activities with printable host pages and quick cues, plus a free Café sample page.',ages:['adults','seniors'],places:['senior','venue','apartment'],meta:'6 activities · 15 or 30 minutes each · Buying is not available yet'};
+const packs=[firstPack,...PG.packs];
+const count=(n,one,many)=>`${n} ${n===1?one:many||one+'s'}`;
+if(!place){
+ const card=p=>{const n=list=>list.filter(x=>x.places.includes(p.id)).length,href=`place.html?place=${esc(p.id)}`;
+  return `<li class="card" data-id="${esc(p.id)}"><h3><a href="${href}">${esc(p.name)}</a></h3><ul class="chips" aria-label="Ages">${p.ages.map(a=>`<li>${esc(ageName(a))}</li>`).join('')}</ul><p class="meta">${[count(n(PG.activities),'activity','activities'),count(n(PG.events),'complete event'),count(n(packs),'pack'),count(n(PG.printKits)+n(PG.itemKits),'kit'),count(n(PG.hosts),'sample host')].join(' · ')}</p><div class="actions"><a class="ghost" href="${href}" aria-label="Open ${esc(p.name)}">See what suits it</a></div></li>`};
+ box.innerHTML=`${param('place')?'<p class="empty">That link does not match a kind of place. Choose one below.</p>':''}<ul class="cards" id="places">${PG.places.map(card).join('')}</ul>`;
+}else{
+ const age=place.ages.includes(param('age'))?param('age'):'',f={age,place:place.id},q=esc(carry(f));
+ document.title=place.name+' | Petalgenda';
+ hero.querySelector('.eyebrow').textContent='By place';hero.querySelector('h1').textContent=place.name;
+ hero.querySelector('h1+p').textContent='Pick an activity, get a host. Or run it yourself with the screen leading.';
+ // The most particular to this place come first.
+ const fit=list=>list.filter(x=>agePlace(x,f)).sort((a,b)=>a.places.length-b.places.length||(a.title||a.name).localeCompare(b.title||b.name));
+ // A few that differ from one another in kind or type.
+ const mixed=(list,key,n)=>{const first=[...new Map([...list].reverse().map(x=>[x[key],x])).values()].reverse();return [...first,...list.filter(x=>!first.includes(x))].slice(0,n)};
+ const all=(href,text)=>`<a class="ghost" href="${href}?${q.slice(5)}">${esc(text)}</a>`;
+ const cards=(id,items,render)=>items.length?`<ul class="cards" id="${id}">${items.map(render).join('')}</ul>`:'<p class="empty">Nothing here for this age yet. Choose another age above.</p>';
+ const section=(id,title,intro,body,links)=>`<section aria-labelledby="${id}H" id="${id}"><h2 id="${id}H">${title}</h2><p>${intro}</p>${body}<p class="actions">${links}</p></section>`;
+ const acts=fit(PG.activities),served=acts.filter(a=>hostsFor(a.id).some(h=>agePlace(h,f)));
+ const events=fit(PG.events),packList=fit(packs),prints=fit(PG.printKits),items=fit(PG.itemKits),hosts=fit(PG.hosts);
+ const pack=k=>{const href=k.href?k.href+'?'+q.slice(5):'pack-view.html?id='+esc(k.id)+q;
+  return `<li class="card" data-id="${esc(k.id)}"><h3><a href="${href}">${esc(k.title)}</a></h3><p>${esc(k.summary)}</p><p class="meta">${esc(k.meta||`${k.contents.length} activities · ${k.minutes} min in all · Buying is not available yet`)}</p>${chips(k)}<div class="actions"><a class="ghost" href="${href}">See the pack</a><a class="ghost" href="${esc(hostLink(k,f))}&amp;for=${esc(k.id)}">Get a host</a></div></li>`};
+ const kit=k=>{const href='kit.html?id='+esc(k.id)+q;
+  return `<li class="card" data-id="${esc(k.id)}"><h3><a href="${href}">${esc(k.title)}</a></h3><p>${esc(k.summary)}</p><p class="meta">${k.prints?`Printable · ${k.free?'Free to print':'Buying is not available yet'}`:'Box of supplies · Buying is not available yet'}</p>${chips(k)}<div class="actions"><a class="ghost" href="${href}">See the kit</a><a class="ghost" href="${esc(hostLink(k,f))}&amp;for=${esc(k.id)}">Get a host</a></div></li>`};
+ const host=h=>H.card(h,[],place.id).replace(/href="(host\.html\?[^"]*)"/g,(m,u)=>`href="${u}${age?'&amp;age='+esc(age):''}"`);
+ const types=[['box','box.html','boxes'],['team','team.html','team events'],['party','party.html','party kits']];
+ const choice=(id,label)=>`<a class="ghost" href="place.html?place=${esc(place.id)}${id?'&amp;age='+esc(id):''}"${id===age?' aria-current="true"':''}>${esc(label)}</a>`;
+ box.innerHTML=`<div><h2 id="ageH">Age group</h2><nav class="browse-links ages" aria-labelledby="ageH">${choice('','All ages here')}${place.ages.map(a=>choice(a,ageName(a))).join('')}</nav></div>`
+ +section('activities','Pick an activity, get a host','See an activity, or go straight to sample hosts for it.',cards('actList',mixed(served.length?served:acts,'kind',3),a=>activityCard(a,f)),all('activities.html',`See all ${count(acts.length,'activity','activities')}`))
+ +section('events','Complete events on screen','From setup to goodbye, with the screen leading.',cards('eventList',mixed(events,'type',3),e=>PGEvents.card(e,f)),types.map(([t,href,noun])=>{const n=events.filter(e=>e.type===t).length;return n?all(href,n===1?`See the ${{box:'box',team:'team event',party:'party kit'}[t]}`:`See all ${n} ${noun}`):''}).join(''))
+ +section('packs','Activity packs','Several activities in one plan.',cards('packList',packList.slice(0,3),pack),all('packs.html',`See all ${count(packList.length,'pack')}`))
+ +section('kits','Kits','Pages to print, and boxes of supplies that are previews only.',(prints.length?'<h3>Printable kits</h3>'+cards('printList',prints.slice(0,3),kit):'')+(items.length?'<h3>Item kits</h3>'+cards('itemList',items.slice(0,3),kit):'')||cards('printList',[],kit),all('kits.html',`See all ${count(prints.length+items.length,'kit')}`))
+ +section('hosts','Sample hosts who serve here','Every host here is a fictional sample. Booking is a preview and is not available yet.',cards('hostList',hosts.slice(0,3),host),all('hosts.html',`See all ${count(hosts.length,'sample host')}`))
+ +'<p><a class="back" href="place.html">All kinds of place</a></p>';
+}
+</script>
+</body>
+</html>

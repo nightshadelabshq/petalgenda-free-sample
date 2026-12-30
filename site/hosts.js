@@ -34,25 +34,44 @@ document.addEventListener('click',e=>{
  b.parentElement.remove();if(hidden[0])hidden[0].querySelector('a').focus({preventScroll:true});
  if(!e.target.closest('#preview'))try{history.replaceState({...history.state,allActivities:true},'')}catch(err){}
 });
-// The search box hides rows; it never changes what is ticked.
+// Plain "find as you type" matching. A typed ' also finds a curly one.
+const plain=s=>s.trim().toLowerCase().replace(/’/g,"'");
+const counted=(n,total,q)=>q?`${n} of ${total} activities match.`:`${total} activities.`;
+// Narrows a long activity <select>. The chosen one and the blank "any" option always stay in the list.
+function selectFinder(input,select,status){
+ const all=[...select.options];
+ const run=()=>{const q=plain(input.value),value=select.value;let n=0,kept=false;
+  const shown=all.filter(o=>{if(!o.value)return true;const hit=plain(o.textContent).includes(q);if(hit)n++;else if(o.value===value)kept=true;return hit||o.value===value;});
+  select.replaceChildren(...shown);select.value=value;
+  status.textContent=(q&&!n?'No activity matches that word. Try another, or clear the search box.':counted(n,all.filter(o=>o.value).length,q))+(kept?' Your chosen activity stays in the list.':'');};
+ input.addEventListener('input',run);
+ select.addEventListener('change',run);
+ input.addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault();});
+ run();
+ return run;
+}
+// The search box hides rows; it never changes what is ticked. Ticked rows stay in view.
 function finder(input,list){
  // Ticked boxes are scattered through a long list, so name them above it. Keyboard users can jump past the list.
  const picked=document.createElement('p');picked.className='picked';picked.setAttribute('role','status');
  const skip=document.createElement('button');skip.type='button';skip.className='skip-list';skip.textContent='Skip past the activity list';
- list.before(picked,skip);
+ const count=document.createElement('p');count.className='quiet found';count.setAttribute('role','status');
+ list.before(count,picked,skip);
  const sum=()=>{const on=[...list.querySelectorAll('input:checked')].map(i=>i.parentElement.textContent);
   const text=on.length?`${on.length} chosen: ${on.join(', ')}`:'';if(picked.textContent!==text)picked.textContent=text;};
  list.addEventListener('change',sum);
  skip.addEventListener('click',()=>{const next=[...list.closest('form').querySelectorAll('input,select,textarea,button')].find(el=>!el.disabled&&list.compareDocumentPosition(el)===Node.DOCUMENT_POSITION_FOLLOWING);if(next)next.focus();});
  const none=document.createElement('p');none.className='no-results';none.setAttribute('role','status');list.append(none);
- const run=()=>{const q=input.value.trim().toLowerCase();let shown=0;
-  for(const l of list.querySelectorAll('label')){const miss=!!q&&!l.textContent.toLowerCase().includes(q);l.classList.toggle('no-match',miss);if(!miss&&!l.hidden)shown++;}
-  const fits=list.querySelector('label:not([hidden])');
+ const run=()=>{const q=plain(input.value);let shown=0,total=0;
+  // A box that has focus is not hidden from under the keyboard when it is unticked.
+  for(const l of list.querySelectorAll('label')){const hit=plain(l.textContent).includes(q),box=l.querySelector('input');
+   l.classList.toggle('no-match',!hit&&!box.checked&&box!==document.activeElement);if(!l.hidden){total++;if(hit)shown++;}}
+  const fits=total>0,text=fits?counted(shown,total,q):'';if(count.textContent!==text)count.textContent=text;
   sum();
   none.textContent=!fits?'No activity fits those ages and places together. Change the ages or places.':q&&!shown?'No activity matches that word. Try another, or clear the search box.':'';};
  input.addEventListener('input',run);
  input.addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault();});
  return run;
 }
-P.hosts={serves,eventLink,finder,areas,dayParts,adultOnly,adultAges,host,card,profile,checks,checked};
+P.hosts={serves,eventLink,finder,selectFinder,areas,dayParts,adultOnly,adultAges,host,card,profile,checks,checked};
 })();

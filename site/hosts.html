@@ -13,10 +13,12 @@
 <main id="main" class="wrap">
 <div class="page-hero"><p class="eyebrow">Pick an activity · Get a host</p><h1>Shop Hosts</h1><p>Find a host who enjoys the activity you have in mind. Every host here is a fictional sample.</p></div>
 <form class="filters no-print" role="search" id="filters">
+<label class="wide">Find an activity<input type="search" id="fActivityFind" autocomplete="off" aria-controls="fActivity"></label>
 <label>Activity<select id="fActivity"></select></label>
 <label>Age group<select id="fAge"></select></label>
 <label>Kind of place<select id="fPlace"></select></label>
 <label>Area (invented)<select id="fArea"></select></label>
+<p class="wide quiet" id="fActivityCount" role="status"></p>
 <div class="wide"><button type="button" id="clearFilters">Clear filters</button></div>
 </form>
 <p id="count" role="status"></p>
@@ -82,6 +84,9 @@ $('fActivity').addEventListener('change',undrop);
 $('clearFilters').addEventListener('click',()=>{forget();undrop();});
 filterList({keep:()=>({...(item?{for:item.id}:{}),...(anyAge.length?{ages:anyAge.join(',')}:{}),...(anyPlace.length?{places:anyPlace.join(',')}:{})}),controls:{activity:'fActivity',age:'fAge',place:'fPlace',area:'fArea'},items:[...PG.hosts].sort((a,b)=>listedCount(b)-listedCount(a)),
  match,card:hostCard,target:$('list'),count:$('count'),noun:'sample host',page:12});
+// Added after filterList, so a linked ?activity= is already chosen and Clear filters has already emptied the lists.
+const findActivity=H.selectFinder($('fActivityFind'),$('fActivity'),$('fActivityCount'));
+$('clearFilters').addEventListener('click',()=>{$('fActivityFind').value='';findActivity();});
 </script>
 </body>
 </html>

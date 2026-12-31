@@ -220,3 +220,55 @@ body.new .card .actions>*{padding:6px 13px;min-height:44px;font-size:.92rem}
 }
 /* Narrow phones: tighter eyebrow spacing, so a heading does not strand one word. */
 @media screen and (max-width:479px){.eyebrow,.overline,.k,.ks{letter-spacing:.08em!important;text-wrap:balance}}
+
+/* Mockup details, second pass. Screen only; art sits behind or beside text, never on it. */
+.eyebrow .nb{display:inline-block}
+@media screen{
+/* Activity Studio: a round icon by each panel kicker, icons and bold capitals for the days. */
+.p-studio #plannerPanel>.k,.p-studio #planPanel>.no-print>.k{position:relative;display:flex;align-items:center;min-height:48px;padding-left:62px;margin:0 0 6px}
+.p-studio #plannerPanel>.k::before,.p-studio #planPanel>.no-print>.k::before{content:"";position:absolute;left:0;top:50%;width:46px;height:46px;margin-top:-24px;border:1px solid var(--gold);border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f0d492' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h16v15H4zM4 10h16M8 3v5M16 3v5'/%3E%3C/svg%3E") center/22px no-repeat,var(--wine)}
+.p-studio #planPanel>.no-print>.k::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f0d492' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 5H5v16h14V5h-3M8 3h8v4H8zM8 12h8M8 16h8'/%3E%3C/svg%3E")}
+.p-studio #planner fieldset{border-color:#8a5a6e;border-radius:12px}
+.p-studio #planner legend{font-size:1.18rem;font-weight:700;color:var(--ink);padding-inline:8px}
+.p-studio .day>h3,.p-studio .day>p{position:relative;padding-left:36px}
+.p-studio .day>h3{font-size:1.24rem;font-weight:700!important;font-variant-caps:all-small-caps;letter-spacing:.08em!important}
+.p-studio .day>h3::before{content:"";position:absolute;left:2px;top:.15em;width:24px;height:24px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235c1a3a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h16v15H4zM4 10h16M8 3v5M16 3v5'/%3E%3C/svg%3E") center/contain no-repeat}
+/* Record a Run: "Add a run" ribbon and an icon by each field. */
+.p-results .panel h2#entry{display:inline-flex;align-items:center;gap:10px;margin:0 0 18px -6px;padding:8px 38px 8px 18px;font-style:italic;color:#f6e7c6!important;background:linear-gradient(var(--wine),#40102a);border-bottom:2px solid var(--gold);clip-path:polygon(0 0,100% 0,calc(100% - 18px) 50%,100% 100%,0 100%)}
+#entry .fi{width:26px;height:26px;color:var(--gold-hi)}
+.p-results .field .fi{vertical-align:-5px;margin-right:8px;color:var(--wine)}
+/* Privacy: the date on a ribbon. */
+.p-privacy .page-hero>.updated{display:inline-block;padding:4px 26px;font-style:italic;background:var(--wine);clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+/* Planner guide: flowers in both upper corners, italic subtitle, two-line headline. */
+body.p-guide{overflow-x:clip}
+.p-guide .page-hero{position:relative;isolation:isolate}
+.p-guide .page-hero::before{content:"";position:absolute;z-index:-1;pointer-events:none;top:0;left:calc(50% - 50vw);width:100vw;height:220px;background:url(art/corner-left.svg) left top/240px auto no-repeat,url(art/corner.svg) right top/240px auto no-repeat}
+.p-guide main.wrap>.page-hero>h1{max-width:15ch!important;margin-inline:auto;text-wrap:balance}
+.p-guide main.wrap>.page-hero>p{max-width:34rem!important;margin-inline:auto}
+.p-guide .page-hero>p.tag+h1+p{font-style:italic;font-size:1.15rem;color:var(--gold-hi)}
+/* Home: gold rules beside the "Everything" heading. */
+#all-title{display:flex;align-items:center;justify-content:center;gap:28px}
+#all-title::before,#all-title::after{content:"";flex:1;min-width:24px;height:1px;background:#d6b36a99}
+/* The mirrored flower in the right-hand footer corner. */
+.foot{background:url(art/foot.svg) left bottom/clamp(90px,19vw,250px) auto no-repeat,url(art/foot-right.svg) right bottom/clamp(90px,19vw,250px) auto no-repeat}
+}
+@media screen and (max-width:760px){
+#all-title{display:block}#all-title::before,#all-title::after{display:none}
+.p-guide .page-hero::before{height:80px;background-size:104px auto,104px auto}
+.p-guide main .page-hero{padding-top:78px!important}
+}
+/* Narrower screens: the two footer flowers sit under the footer text. */
+@media screen and (max-width:899px){.foot{padding-bottom:clamp(72px,15vw,135px)}}
+/* Wider screens: hero flowers nearer the size in the mockups. */
+@media screen and (min-width:1024px){
+.hero{background-size:clamp(440px,44vw,620px) auto}
+section.lead.no-print{background-size:clamp(420px,40vw,540px) auto!important;min-height:300px}
+.p-results main.wrap>.page-hero,.p-privacy main.wrap>.page-hero{background-size:350px auto!important;min-height:265px}
+.p-results main.wrap>.page-hero>*,.p-privacy main.wrap>.page-hero>*{max-width:calc(100% - 320px)!important}
+}
+@media print{.fi{display:none}}
+/* Keep the older corner art clear of text too: smaller sprigs with their own space under forms. */
+@media screen and (min-width:761px){.panel{background:url(art/sprig.svg) right bottom/62px auto no-repeat,linear-gradient(#f8f1e5,#f0e5d2)!important;padding-bottom:92px!important}}
+@media screen and (min-width:480px){body.new .form{background-size:62px auto,auto;padding-bottom:92px}}
+@media screen and (min-width:761px) and (max-width:899px){.p-guide .page-hero::before{background-size:160px auto,160px auto}}
+@media screen and (max-width:340px){body.new main .page-hero{background-size:88px auto}}

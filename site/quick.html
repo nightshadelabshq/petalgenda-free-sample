@@ -9,7 +9,7 @@
 </head>
 <body class="new">
 <a class="skip" href="#main">Skip to content</a>
-<div class="top-bar"><a class="wordmark" href="index.html" aria-label="Petalgenda home"><img src="petalgenda-icon.svg" alt=""><span><b>Petalgenda</b><small>by Nightshade Labs</small></span></a><button type="button" class="all-pages" aria-expanded="false" onclick="this.setAttribute('aria-expanded',this.parentNode.classList.toggle('menu-open'))">All pages</button><nav class="pg-menu" aria-label="Site menu"><a href="index.html">Home</a><a href="place.html">By Place</a><a href="activities.html">Activities</a><a href="packs.html">Packs</a><a href="kits.html">Kits</a><a href="hosts.html">Shop Hosts</a><a href="become-host.html">Become a Host</a><a href="venue-signup.html">Venue Sign-Up</a><a href="box.html">Host-in-a-Box</a><a href="quick.html" aria-current="page">Emergency Button</a><a href="team.html">Team Events</a><a href="party.html">Party Kits</a><a href="studio.html">Activity Studio</a><a href="guide.html">Planner Guide</a><a href="results.html">Pilot Results</a><a href="privacy.html">Privacy</a></nav></div>
+<div class="top-bar"><a class="wordmark" href="index.html" aria-label="Petalgenda home"><img src="petalgenda-icon.svg" alt=""><span><b>Petalgenda</b><small>by Nightshade Labs</small></span></a><button type="button" class="all-pages" aria-expanded="false" onclick="this.setAttribute('aria-expanded',this.parentNode.classList.toggle('menu-open'))">All pages</button><nav class="pg-menu" aria-label="Site menu"><a href="index.html">Home</a><a href="place.html">By Place</a><a href="activities.html">Activities</a><a href="packs.html">Packs</a><a href="kits.html">Kits</a><a href="hosts.html">Shop Hosts</a><a href="become-host.html">Become a Host</a><a href="venue-signup.html">Venue Sign-Up</a><a href="box.html">Host-in-a-Box</a><a href="quick.html" aria-current="page">Emergency Button</a><a href="team.html">Team Events</a><a href="party.html">Party Kits</a><a href="studio.html">Activity Studio</a><a href="guide.html">Studio Planner Guide</a><a href="results.html">Record a Run</a><a href="privacy.html">Privacy</a></nav></div>
 <main id="main" class="wrap">
 <div class="page-hero"><p class="eyebrow">Need something right now?</p><h1>Emergency Button</h1><p>Say who is here and what you have. Press the button. Start.</p></div>
 <form class="filters no-print" id="quick" novalidate>
@@ -35,10 +35,13 @@ $('qPlace').innerHTML=options(PG.places,'Any place');
 $('qSupplies').innerHTML=PG.supplies.map(s=>`<label class="check"><input type="checkbox" value="${esc(s.id)}"> <span>${esc(s.name)}</span></label>`).join('');
 // The real head count, kept when it is planned as smaller groups.
 let last='',crowd=0;
-const read=()=>({people:Number($('qPeople').value),minutes:+$('qMinutes').value,age:$('qAge').value,place:$('qPlace').value,places:PG.places,supplies:[...document.querySelectorAll('#qSupplies input:checked')].map(i=>i.value)});
+// A blank box means a typical group, so Start works at once. Anything typed that is not a number is still asked about.
+const TYPICAL=10,blank=()=>$('qPeople').value===''&&!$('qPeople').validity.badInput;
+const headCount=()=>blank()?TYPICAL:Number($('qPeople').value);
+const read=()=>({people:headCount(),minutes:+$('qMinutes').value,age:$('qAge').value,place:$('qPlace').value,places:PG.places,supplies:[...document.querySelectorAll('#qSupplies input:checked')].map(i=>i.value)});
 function advice(t){
  if(t.what==='minutes')return `Allow ${t.value} minutes.`;
- if(t.what==='people')return t.value<Number($('qPeople').value)?`Make groups of ${t.value} or fewer and run it per group.`:`Gather at least ${t.value} people.`;
+ if(t.what==='people')return t.value<headCount()?`Make groups of ${t.value} or fewer and run it per group.`:`Gather at least ${t.value} people.`;
  if(t.what==='supplies')return `Find: ${supplyText(t.value)}.`;
  if(t.what==='age')return 'Set age group to Any age.';
  return 'Set kind of place to Any place.';
@@ -46,7 +49,7 @@ function advice(t){
 function apply(t){
  if(t.what==='age')return ' <button type="button" data-set="qAge" data-value="">Use any age</button>';
  if(t.what==='place')return ' <button type="button" data-set="qPlace" data-value="">Use any place</button>';
- if(t.what==='people')return ` <button type="button" data-set="qPeople" data-value="${t.value}">${t.value<Number($('qPeople').value)?`Plan for one group of ${t.value}`:`Plan for ${t.value} people`}</button>`;
+ if(t.what==='people')return ` <button type="button" data-set="qPeople" data-value="${t.value}">${t.value<headCount()?`Plan for one group of ${t.value}`:`Plan for ${t.value} people`}</button>`;
  if(t.what==='minutes')return ` <button type="button" data-set="qMinutes" data-value="${t.value}">Use ${t.value} minutes</button>`;
  return '';
 }
@@ -65,6 +68,7 @@ function show(restored){
   $('qPeople').focus();$('qPeople').setCustomValidity(msg);$('qPeople').reportValidity();return;}
  const plan=restored!==undefined?restored:Quick.pick(PG.activities,c,Math.random,last);
  keep({entries:entries(),plan,last,crowd});
+ const assumed=blank()?`<p class="assumed">No number entered, so this assumes a typical group of ${TYPICAL}. Type a number above if yours is different.</p>`:'';
  if(!plan&&!P.together(c)){
   out.innerHTML=`<div class="empty"><h2>That age and place do not go together</h2><p>${esc(P.mismatch(c))}</p><p>${apply({what:'age'})}${apply({what:'place'})}</p></div>`;
  }else if(!plan){
@@ -79,15 +83,17 @@ function show(restored){
   const more=plan.minutes<c.minutes?Quick.fuller(PG.activities,c,plan.minutes).map(t=>esc(advice(t))+apply(t)):[];
   if(plan.minutes<c.minutes&&!more.length)more.push(`Use the spare ${c.minutes-plan.minutes} minutes to settle in and let people share a favourite moment.`);
   const fills=`<p>Fills ${plan.minutes} of your ${c.minutes} minutes, plus a few minutes to set up.</p>${more.length?`<p>To fill more time:</p><ul class="loosen">${more.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}`;
-  const run=`run.html?parts=${plan.parts.map(a=>encodeURIComponent(a.id)).join(',')}&people=${Math.max(crowd,c.people)}`;
+  const run=`run.html?parts=${plan.parts.map(a=>encodeURIComponent(a.id)).join(',')}&people=${Math.max(crowd,c.people)}${P.carry(c)}`;
   const groups=Math.ceil(crowd/c.people);
   const split=crowd>c.people?`<p><strong>Your ${crowd} people:</strong> split into ${groups} groups of up to ${c.people}. Every group does this plan at the same time.</p>`:'';
-  out.innerHTML=`<section class="box" aria-labelledby="chosen"><h2 id="chosen" tabindex="-1">${esc(plan.parts.map(a=>a.title).join(', then '))}</h2>${split}${fills}<p class="meta">${split?'Groups of ':''}${c.people} ${c.people===1?'person':'people'} · ${esc(supplyText([...new Set(plan.parts.flatMap(a=>a.supplies))]))}</p><p class="suits">${esc(suits(plan))}</p>${chips({ages:plan.ages,places:c.place?[c.place]:plan.places})}<ol>${plan.parts.map(a=>`<li><strong><a href="activity.html?id=${esc(a.id)}${esc(P.carry(c))}">${esc(a.title)}</a></strong> · ${a.minutes} min. ${esc(a.summary)}</li>`).join('')}</ol>${only?'<p>This is the only choice that fits. Loosen something to see others.</p>':''}<div class="actions"><a class="button" href="${run}">Start</a><button type="button" id="again">Try another</button></div></section>`;
+  const forAdults=!c.age&&plan.ages.includes('adults')&&Quick.adultsFirst(PG.places.find(p=>p.id===c.place))?'<p>No age group chosen, so this was picked to work for adults. Choose an age group above if children are playing.</p>':'';
+  out.innerHTML=`<section class="box" aria-labelledby="chosen"><h2 id="chosen" tabindex="-1">${esc(plan.parts.map(a=>a.title).join(', then '))}</h2>${split}${fills}<p class="meta">${split?'Groups of ':''}${c.people} ${c.people===1?'person':'people'} · ${esc(supplyText([...new Set(plan.parts.flatMap(a=>a.supplies))]))}</p><p class="suits">${esc(suits(plan))}</p>${forAdults}${chips({ages:plan.ages,places:c.place?[c.place]:plan.places})}<ol>${plan.parts.map(a=>`<li><strong><a href="activity.html?id=${esc(a.id)}${esc(P.carry(c))}">${esc(a.title)}</a></strong> · ${a.minutes} min. ${esc(a.summary)}</li>`).join('')}</ol>${only?'<p>This is the only choice that fits. Loosen something to see others.</p>':''}<div class="actions"><a class="button" href="${run}">Start</a><button type="button" id="again">Try another</button></div></section>`;
   $('again').addEventListener('click',()=>show());
  }
+ if(assumed)out.firstElementChild.insertAdjacentHTML('afterbegin',assumed);
  for(const b of out.querySelectorAll('[data-set]'))b.addEventListener('click',()=>{
   // Planning for one smaller group keeps the full head count; any other head count replaces it.
-  if(b.dataset.set==='qPeople'){const now=Number($('qPeople').value),next=Number(b.dataset.value);crowd=next<now?Math.max(crowd,now):0;}
+  if(b.dataset.set==='qPeople'){const now=headCount(),next=Number(b.dataset.value);crowd=next<now?Math.max(crowd,now):0;}
   $(b.dataset.set).value=b.dataset.value;show();
  });
  if(restored!==undefined)return;
@@ -103,7 +109,13 @@ if(saved&&saved.entries){
  for(const i of boxes())i.checked=e.supplies.includes(i.value);
  last=saved.last||'';crowd=saved.crowd||0;
  if(saved.plan!==undefined)show(saved.plan);
+}else{
+ // Arriving from a running event or a link: fill in what is already known.
+ const n=Number(P.param('people'));
+ if(Number.isInteger(n)&&n>0)$('qPeople').value=n;
+ for(const [key,id,list] of [['age','qAge',PG.ages],['place','qPlace',PG.places]])if(list.some(x=>x.id===P.param(key)))$(id).value=P.param(key);
 }
+if(P.param('from')==='run')$('quick').insertAdjacentHTML('beforebegin','<p class="quiet no-print">Your event is on hold. Press your browser’s Back button to return to it where you left off.</p>');
 })();
 </script>
 </body>

@@ -11,6 +11,7 @@
 .send{margin:18px 0}
 /* Activity counts under a search box are plain lines, not the framed note (it was unreadable on the cream forms). */
 @media screen{.form .quiet,.filters .quiet{background:none;border:0;padding:0!important;margin:4px 0;font-style:normal}}
+.card .not-offered{font-weight:700;margin:0 0 6px}
 .card .sample-label{align-self:flex-start}
 .form .picker{max-height:20rem;overflow:auto;padding:6px;border:1px solid #7a1f4b55;border-radius:10px}
 .form .picker label.no-match,.form .picker label[hidden]{display:none}

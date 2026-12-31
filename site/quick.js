@@ -6,6 +6,8 @@ const MAX_PARTS=8;
 const maxParts=minutes=>minutes>30?MAX_PARTS:4;
 const shared=(a,b)=>a.filter(x=>b.includes(x));
 
+const adultsFirst=place=>!place||(place.ages.includes('adults')&&!place.ages.some(g=>g==='early'||g==='kids'));
+
 // Activities that fit every single-activity constraint.
 function eligible(activities,c){
  const place=c.place&&(c.places||[]).find(p=>p.id===c.place);
@@ -40,11 +42,12 @@ function build(pool,c,rng){
 
 // criteria: {people, minutes, supplies:[ids on hand], age?, place?, places: taxonomy places}
 // Returns a plan that uses most of the time, or null. `avoid` is the key of the plan to move on from.
-// With no age chosen, plan for adults where the place allows them and anything fits, and prefer the widest mix of ages.
+// With no age chosen, plan for adults if anything fits, and prefer the widest mix of ages. A place that also takes
+// young children (a camp, apartments, a party) is not narrowed to adults.
 function pick(activities,criteria,rng=Math.random,avoid=''){
  let pool=eligible(activities,criteria);
  const place=criteria.place&&(criteria.places||[]).find(p=>p.id===criteria.place);
- if(!criteria.age&&(!place||place.ages.includes('adults'))){const grown=pool.filter(a=>a.ages.includes('adults'));if(grown.length)pool=grown;}
+ if(!criteria.age&&adultsFirst(place)){const grown=pool.filter(a=>a.ages.includes('adults'));if(grown.length)pool=grown;}
  if(!pool.length)return null;
  const plans=new Map();
  for(let n=0;n<60;n++){const p=build(pool,criteria,rng);if(p)plans.set(p.key,p);}
@@ -113,6 +116,6 @@ function loosen(activities,c){
  return out;
 }
 
-const api={eligible,pick,loosen,fuller,MAX_PARTS};
+const api={adultsFirst,eligible,pick,loosen,fuller,MAX_PARTS};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Quick=api;
 })(this);

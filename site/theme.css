@@ -195,3 +195,28 @@ body.new .card .actions>*{padding:6px 13px;min-height:44px;font-size:.92rem}
 @media screen and (max-width:760px){.p-guide main .page-hero{padding-top:8px!important}}
 @media screen and (min-width:481px){.p-guide .card-row:after{content:"";position:absolute;left:81px;top:22px;bottom:22px;width:1px;background:#d6b36a80}}
 @media screen and (min-width:761px){.p-studio .grid{align-items:stretch!important}}
+
+/* Wide screens: one header row, logo left. The main pages show; "All pages" opens the rest.
+   Without scripting every link shows, as the button could not open them. */
+@media screen and (min-width:761px) and (scripting:enabled){
+.top-bar{column-gap:12px;padding-inline:clamp(16px,2.5vw,64px)}
+.top-bar:not(.menu-open){flex-wrap:nowrap}
+.top-bar .all-pages{display:inline-flex;flex:none;align-items:center;min-height:44px;margin:0 0 0 auto;padding:6px 14px;border:1px solid var(--gold);background:transparent;color:var(--cream);font:400 .9rem/1.2 var(--serif);cursor:pointer}
+.top-bar .all-pages~.pg-menu{flex:0 1 auto;min-width:0;justify-content:flex-end;column-gap:clamp(6px,1vw,22px);font-size:.9rem}
+.top-bar:not(.menu-open) .all-pages~.pg-menu a:not([aria-current],[href="index.html"],[href="place.html"],[href="activities.html"],[href="packs.html"],[href="kits.html"],[href="hosts.html"],[href="quick.html"]){display:none}
+.top-bar.menu-open .pg-menu{order:1;flex-basis:100%;justify-content:center}
+}
+/* Phones: the Emergency Button hides the links that pass behind it, and keeps focused ones clear of it. */
+@media screen and (max-width:760px){
+.top-bar:not(.menu-open) .pg-menu{scroll-padding-inline:180px 28px}
+/* A focused link only partly scrolled in shows on top of the button. */
+.top-bar .pg-menu a:not([href="quick.html"]):focus-visible{position:relative;z-index:2;background:#10080d}
+.top-bar .pg-menu a[href="quick.html"]{background:none;border-color:transparent;box-shadow:none}
+.top-bar .pg-menu a[href="quick.html"]::before{content:"";position:absolute;inset:-1px -15px -1px -1px;z-index:-2;background:#10080d}
+.top-bar .pg-menu a[href="quick.html"]::after{content:"";position:absolute;inset:-1px;z-index:-1;border:1px solid var(--gold);border-radius:999px}
+.top-bar.menu-open .pg-menu a[href="quick.html"]::before{right:-1px}
+/* The corner sprig sat on top of form text. */
+.panel{background:linear-gradient(#f8f1e5,#f0e5d2)!important}
+}
+/* Narrow phones: tighter eyebrow spacing, so a heading does not strand one word. */
+@media screen and (max-width:479px){.eyebrow,.overline,.k,.ks{letter-spacing:.08em!important;text-wrap:balance}}

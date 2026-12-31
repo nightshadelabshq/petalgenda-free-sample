@@ -6,6 +6,8 @@ const areas=['North Harbor','Old Mill','Cedar Flats','Lantern District'].map(a=>
 const dayParts=['Morning','Afternoon','Evening'];
 const adultOnly=['venue','office'],adultAges=['adults','seniors'];
 const host=id=>P.find(PG.hosts,id);
+// Whether this host offers this activity at this kind of place. With no place asked for, everything fits.
+const offeredAt=(h,a,place)=>!place||(h.places.includes(place)&&a.places.includes(place));
 const bookLink=(h,a,place)=>`book.html?host=${encodeURIComponent(h.id)}&activity=${encodeURIComponent(a.id)}${P.carry({place})}`;
 // A host can be asked for a whole event when they serve one of its ages and one of its places.
 const serves=(h,e)=>e.ages.some(a=>h.ages.includes(a))&&e.places.some(p=>h.places.includes(p));
@@ -19,11 +21,12 @@ function card(h,wanted,place,event){
 }
 // One profile layout for sample hosts and for the sign-up preview.
 function profile(h,opts={}){
- const acts=h.activities.map(activity).filter(Boolean).sort((a,b)=>(b.id===opts.wanted)-(a.id===opts.wanted));
+ const fits=a=>offeredAt(h,a,opts.place);
+ const acts=h.activities.map(activity).filter(Boolean).sort((a,b)=>fits(b)-fits(a)||(b.id===opts.wanted)-(a.id===opts.wanted));
  const all=!opts.preview&&history.state&&history.state.allActivities,more=(i)=>i>=4&&!all;
  return `<div class="profile"><p class="sample-label">${opts.preview?'Preview only: not saved, sent or listed':'Sample host (fictional)'}</p>
  ${opts.preview?`<h2>${esc(h.name)}</h2>`:''}${h.headline?`<p><strong>${esc(h.headline)}</strong></p>`:''}<p class="meta">Area: ${esc(h.area)}</p>${chips(h)}<p class="about">${esc(h.about)}</p>
- <h2>Activities they most enjoy running</h2><ul class="cards">${acts.map((a,i)=>`<li class="card"${more(i)?' hidden':''}><h3><a href="activity.html?id=${esc(a.id)}">${esc(a.title)}</a></h3><p>${esc(a.summary)}</p>${chips(a)}<div class="actions">${opts.preview?'<button type="button" disabled>Booking is not available yet</button>':`<a class="ghost" href="${esc(bookLink(h,a,opts.place))}" aria-label="Book this activity: ${esc(a.title)}">Book this activity</a><a class="ghost" href="run.html?activity=${esc(a.id)}" aria-label="Run it now: ${esc(a.title)}">Run it now</a>`}</div></li>`).join('')}</ul>${acts.length>4&&!all?`<p><button type="button" class="show-all">Show all ${acts.length} activities</button></p>`:''}</div>`;
+ <h2>Activities they most enjoy running</h2><ul class="cards">${acts.map((a,i)=>`<li class="card"${more(i)?' hidden':''}><h3><a href="activity.html?id=${esc(a.id)}">${esc(a.title)}</a></h3><p>${esc(a.summary)}</p>${fits(a)?'':`<p class="not-offered">Not offered for ${esc(P.placeName(opts.place))}</p>`}${chips(a)}<div class="actions">${opts.preview?'<button type="button" disabled>Booking is not available yet</button>':`<a class="ghost" href="${esc(bookLink(h,a,opts.place))}" aria-label="Book this activity: ${esc(a.title)}">Book this activity</a><a class="ghost" href="run.html?activity=${esc(a.id)}" aria-label="Run it now: ${esc(a.title)}">Run it now</a>`}</div></li>`).join('')}</ul>${acts.length>4&&!all?`<p><button type="button" class="show-all">Show all ${acts.length} activities</button></p>`:''}</div>`;
 }
 const checks=(list,group)=>list.map(x=>`<label><input type="checkbox" data-group="${group}" value="${esc(x.id)}"><span>${esc(x.range?`${x.name} ${x.range}`:x.title||x.name)}</span></label>`).join('');
 const checked=(root,group)=>[...root.querySelectorAll(`input[data-group="${group}"]:checked`)].map(i=>i.value);
@@ -73,5 +76,5 @@ function finder(input,list){
  input.addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault();});
  return run;
 }
-P.hosts={serves,eventLink,finder,selectFinder,areas,dayParts,adultOnly,adultAges,host,card,profile,checks,checked};
+P.hosts={offeredAt,serves,eventLink,finder,selectFinder,areas,dayParts,adultOnly,adultAges,host,card,profile,checks,checked};
 })();

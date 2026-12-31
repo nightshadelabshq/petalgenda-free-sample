@@ -39,6 +39,8 @@ footer.tail{display:flex;flex-direction:column;gap:8px;padding:26px 0;margin-top
 .footer-nav{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}.copyright{font-size:.8rem}
 [hidden]{display:none!important}
 @media print{.top-bar,.foot,.no-print,.skip,.actions,button,.button,.ghost{display:none!important}body{background:#fff;color:#000}a{color:#000}.box,.card,.quiet,.cue,.chips li{background:none!important;color:#000}.meta{color:#333}}
+/* Paper: a card stays on one page, small print is at least 11pt, and no page links that cannot be tapped. */
+@media print{.card{break-inside:avoid}.chips li,.meta,.sample-label{font-size:11pt}a.back{display:none!important}}
 /* event runner */
 .prompt{font-size:clamp(26px,4.6vw,52px)!important;line-height:1.25!important;max-width:24ch}
 .prompt:focus{outline:none}

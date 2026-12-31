@@ -60,7 +60,9 @@ function suits(plan){
 }
 function show(restored){
  const c=read();
- if(!Number.isInteger(c.people)||c.people<1){out.innerHTML='<p class="empty">Enter the number of people as a whole number, 1 or more.</p>';$('qPeople').focus();return;}
+ if(!Number.isInteger(c.people)||c.people<1){const msg='Enter the number of people as a whole number, 1 or more.';out.innerHTML=`<p class="empty">${msg}</p>`;
+  // The button sits far below the box on a phone, so say it at the box too.
+  $('qPeople').focus();$('qPeople').setCustomValidity(msg);$('qPeople').reportValidity();return;}
  const plan=restored!==undefined?restored:Quick.pick(PG.activities,c,Math.random,last);
  keep({entries:entries(),plan,last,crowd});
  if(!plan&&!P.together(c)){
@@ -93,7 +95,7 @@ function show(restored){
  out.scrollIntoView({block:'nearest'});
 }
 $('quick').addEventListener('submit',e=>{e.preventDefault();show();});
-$('quick').addEventListener('input',()=>{out.innerHTML='';last='';crowd=0;keep({entries:entries()});});
+$('quick').addEventListener('input',()=>{$('qPeople').setCustomValidity('');out.innerHTML='';last='';crowd=0;keep({entries:entries()});});
 const saved=history.state;
 if(saved&&saved.entries){
  const e=saved.entries;

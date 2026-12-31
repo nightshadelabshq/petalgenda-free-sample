@@ -65,12 +65,20 @@ const together=f=>!f.age||!f.place||find(PG.places,f.place).ages.includes(f.age)
 const mismatch=f=>`${placeName(f.place)} covers ${find(PG.places,f.place).ages.map(ageName).join(', ')} only, so nothing there is for ${ageName(f.age)}.`;
 const agePlace=(x,f)=>together(f)&&(!f.age||x.ages.includes(f.age))&&(!f.place||x.places.includes(f.place));
 // Everyday words people search for, mapped to the words the catalog uses.
-const SAME={trivia:['quiz','guess'],icebreaker:['name','get to know','introduc'],icebreakers:['name','get to know','introduc'],birthday:['party','parties','birthday'],seated:['seated','sit','chair'],dance:['dance','dancing','music','rhythm'],riddle:['riddle','puzzle','clue'],kid:['kids','children'],kids:['kids','children'],seniors:['senior','older adults'],craft:['craft','make and draw']};
+const SAME={trivia:['quiz','guess'],icebreaker:['name','get to know','introduc'],icebreakers:['name','get to know','introduc'],birthday:['party','parties','birthday'],seated:['seated','sit','chair'],dance:['dance','dancing','music','rhythm'],riddle:['riddle','puzzle','clue'],kid:['kids','children'],kids:['kids','children'],seniors:['senior','older adults'],craft:['craft','make and draw'],party:['party','parties'],parties:['party','parties'],teamwork:['team','office'],centre:['center'],centres:['center']};
 const haystack=a=>[a.title,a.summary,a.say,name(PG.kinds,a.kind),...a.places.map(placeName),...(a.ages||[]).map(ageName),a.supplies?supplyText(a.supplies):''].join(' ').toLowerCase();
 // A typed word must start a word in the text, so "art" does not match "party".
 const wordStart=(text,s)=>new RegExp('(^|[^a-z0-9])'+s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(text);
+// "5th birthday" or "7 year olds" means the age group that covers that age.
+function plain(q){
+ return String(q||'').toLowerCase().replace(/team[- ]?building/g,'teamwork').replace(/\b(\d{1,2})(?:(?:st|nd|rd|th)\b|[- ]?(?:years?[- ]?olds?|yo)\b)/g,(typed,n)=>{
+  const g=PG.ages.find(a=>{const [lo,hi]=a.range.split(/\D+/);return +n>=+lo&&+n<=(hi?+hi:999)});
+  return g?'age:'+g.id:' ';
+ });
+}
+const meant=w=>w.startsWith('age:')?[ageName(w.slice(4)).toLowerCase()]:SAME[w]||[w];
 // Every typed word must be found, by itself or by an everyday equivalent. "game night" alone means any game.
-const searchHit=(text,q)=>String(q||'').toLowerCase().split(/\s+/).filter(w=>w&&!['game','games','night','activity','activities','a','the','for'].includes(w)).every(w=>(SAME[w]||[w]).some(s=>wordStart(text,s)));
+const searchHit=(text,q)=>plain(q).split(/\s+/).filter(w=>w&&!['game','games','night','activity','activities','a','the','for','event','events','afternoon','idea','ideas'].includes(w)).every(w=>meant(w).some(s=>wordStart(text,s)));
 const textMatch=(a,q)=>searchHit(haystack(a),q);
 const fitsPeople=(x,n)=>{const p=Math.floor(Number(n));return !(p>0)||(p>=x.min&&p<=x.max)};
 // The free thing on screen that is closest to a paid item: shared ages, places and title words.

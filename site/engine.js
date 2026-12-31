@@ -148,7 +148,7 @@ function draw(focus){
   const result=scored&&lost&&top===bonus()?'The scores were not kept after this screen was reopened.':!scored||top===0?'Everyone who joined in did this together.':win.length>1?`A tie: ${win.join(' and ')} with ${top} point${top===1?'':'s'} each.`:`${win[0]} finishes ahead with ${top} point${top===1?'':'s'}.`;
   h=`<p class="eyebrow">Finish</p><h2 tabindex="-1" class="prompt">${esc(event.goodbye||'That is our finish. Thank you for joining in. Tell the person next to you one moment you liked.')}</h2><p id="result"><strong>${esc(result)}</strong></p>${scored&&lost&&top!==bonus()?'<p class="quiet">Points from before this screen was reopened are not included.</p>':''}${scored&&top>0&&!(lost&&top===bonus())?`<ul>${teams.map((t,i)=>`<li>${esc(names[i])}: ${t.score}</li>`).join('')}</ul>`:''}<p class="cue"><strong>Host cue:</strong> Thank people, put chairs and supplies back, and check nothing was left on the floor.</p><div class="actions"><button type="button" data-act="back">Back</button><button type="button" data-act="restart">Run it again</button><a class="button" href="activities.html">Pick another activity</a></div>`;
  }
- stage.innerHTML=`<p class="progress"><progress max="${screens.length-1}" value="${at}" aria-label="Progress through the event"></progress></p>${h}`;
+ stage.innerHTML=`<p class="progress"${at?'':' hidden'}><progress max="${screens.length-1}" value="${at}" aria-label="Progress through the event"></progress></p>${h}`;
  if(x.type==='finish')onward();
  if(focus){const t=stage.querySelector('h2');t.focus({preventScroll:true});stage.scrollIntoView();}
 }

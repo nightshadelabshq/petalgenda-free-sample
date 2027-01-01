@@ -92,7 +92,7 @@ function fit(){
  const hidden=()=>timer.getBoundingClientRect().bottom-stage.getBoundingClientRect().top>innerHeight-bar.offsetHeight-4;
  if(!hidden())return;
  p.classList.add('fitted');
- const least=innerWidth>760?30:22;
+ const least=innerWidth>760&&innerHeight>500?30:22;
  for(let size=Math.floor(parseFloat(getComputedStyle(p).fontSize));hidden()&&size>least;){size=Math.max(least,size-2);p.style.setProperty('font-size',size+'px','important');}
  if(hidden())cue.before(timer);
 }

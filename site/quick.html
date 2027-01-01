@@ -14,7 +14,7 @@
 <div class="page-hero"><p class="eyebrow">Need something right now?</p><h1>Emergency Button</h1><p>Say who is here and what you have. Press the button. Start.</p></div>
 <form class="filters no-print" id="quick" novalidate>
 <label>Number of people<input id="qPeople" type="number" inputmode="numeric" min="1" max="200" step="1" autocomplete="off"></label>
-<label>Minutes available<select id="qMinutes"><option>5</option><option>10</option><option>15</option><option selected>20</option><option>30</option><option>45</option><option>60</option></select></label>
+<label>Minutes available<select id="qMinutes"><option>5</option><option>10</option><option>15</option><option selected>20</option><option>25</option><option>30</option><option>40</option><option>45</option><option>50</option><option>60</option></select></label>
 <label>Age group (optional)<select id="qAge"></select></label>
 <label>Kind of place (optional)<select id="qPlace"></select></label>
 <fieldset class="wide supplies"><legend>Supplies on hand</legend><div id="qSupplies"></div></fieldset>
@@ -59,7 +59,7 @@ const boxes=()=>[...document.querySelectorAll('#qSupplies input')];
 const entries=()=>({people:$('qPeople').value,minutes:$('qMinutes').value,age:$('qAge').value,place:$('qPlace').value,supplies:boxes().filter(i=>i.checked).map(i=>i.value)});
 function suits(plan){
  const who=plan.ages.map(P.ageName).join(', ');
- return `Who this plan suits: ${who}.${plan.ages.includes('adults')?'':' It is not planned for adults.'}`;
+ return `Who this plan suits: ${who}.${plan.ages.includes('adults')||plan.ages.includes('seniors')?'':' It is not planned for adults.'}`;
 }
 function show(restored){
  const c=read();
@@ -113,6 +113,9 @@ if(saved&&saved.entries){
  // Arriving from a running event or a link: fill in what is already known.
  const n=Number(P.param('people'));
  if(Number.isInteger(n)&&n>0)$('qPeople').value=n;
+ // A time from a search is rounded down to the nearest choice, so the plan never overruns.
+ const m=Number(P.param('minutes'));
+ if(m>0){const choices=[...$('qMinutes').options].map(o=>+o.value);$('qMinutes').value=String(choices.filter(v=>v<=m).pop()||choices[0]);}
  for(const [key,id,list] of [['age','qAge',PG.ages],['place','qPlace',PG.places]])if(list.some(x=>x.id===P.param(key)))$(id).value=P.param(key);
 }
 if(P.param('from')==='run')$('quick').insertAdjacentHTML('beforebegin','<p class="quiet no-print">Your event is on hold. Press your browser’s Back button to return to it where you left off.</p>');

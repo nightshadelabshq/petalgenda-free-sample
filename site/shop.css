@@ -71,6 +71,8 @@ button.show-more{margin:18px auto;display:flex;background:transparent;color:inhe
 .print-sheet{display:none}
 @media print{body.printing-sheet .print-sheet{display:block}body.printing-sheet #stage,body.printing-sheet main>.page-hero{display:none!important}.print-sheet{font-size:11pt;line-height:1.45}.print-sheet h1{font-size:20pt!important}.print-sheet h2{font-size:14pt!important;margin-top:16pt;break-after:avoid}.print-sheet li{break-inside:avoid;margin-bottom:6pt}.print-sheet p{margin:0 0 4pt}}
 @media screen{body.running .run-nav{position:sticky;bottom:0;z-index:5;background:#190b16;padding:10px 0}}
+/* Keyboard focus is scrolled clear of the fixed Back and Next bar. */
+@media screen{html:has(body.running){scroll-padding-bottom:90px}}
 /* On a short screen, such as a phone on its side, a fixed bar would cover the timer. */
 @media screen and (max-height:500px){body.running .run-nav{position:static}}
 @media screen and (min-width:1600px){body.running .prompt{font-size:68px!important}body.running .cue{font-size:1.3rem}}

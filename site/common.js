@@ -30,6 +30,8 @@ function filterList(opts){
  // Phones start with half as many cards, so the page stays quick to move through.
  const step=opts.page&&matchMedia('(max-width: 479.98px)').matches?Math.ceil(opts.page/2):opts.page;
  let note=null;
+ // A heading for screen readers, so the card titles below it do not skip a level.
+ target.insertAdjacentHTML('beforebegin','<h2 class="sr-only">Results</h2>');
  if(opts.search){note=document.createElement('p');note.className='quiet search-note';note.setAttribute('role','status');note.hidden=true;target.before(note);}
  const els=Object.entries(controls).map(([k,id])=>[k,document.getElementById(id)]);
  for(const [k,el] of els){const v=param(k);if(v!==null){el.value=v;if(el.tagName==='SELECT'&&el.selectedIndex<0)el.selectedIndex=0;}}
@@ -90,6 +92,7 @@ const YEARS=new RegExp(`\\b${RANGE}[- ]?(?:(?:years?|yrs?)[- ]?olds?(?:['’]s)?
 const PUNCTUATION=/[,;!?()"“”]|\.(?=\s|$)|\+(?=\s|$)/g;
 function plain(q){
  return String(q||'').toLowerCase().replace(/(\d),(?=\d{3}\b)/g,'$1')
+  .replace(/\b(?:college|university|medical|nursing|grad(?:uate)?)[- ]students?\b/g,' age:adults ').replace(/\bgrown[- ]?ups?\b/g,' adults ')
   .replace(/\bstudents?[- ](?=retreats?\b|off[- ]?sites?\b)/g,' age:kids|tweens|teens ')
   // "under 5s", "over 60s" and "55+" are ages; "under 20 minutes" and "over 30 people" are not.
   .replace(/\bunder[- ]?(\d{1,2})(?:[’']?s)?\b(?!\s*(?:minutes?|mins?|people|persons|players|guests))/g,(t,n)=>ageWord(1,n-1))
@@ -144,7 +147,7 @@ function readQuery(q,plural='activities'){
  let care='',seatedCare=false;
  // "20+ students", "group of 20+" and "15+ minutes" are counts and times, not ages. "for 55+" is an age; "for 30+" is a head count.
  // "18+" and "21+" are always ages. "65+ residents" and "13+ kids" are ages too; "30+ kids" is a head count.
- const isAge=(n,noun)=>n===18||n===21||(/^(?:students?|kids|children|campers)$/.test(noun)?n<18:n>=50);
+ const isAge=(n,noun)=>n===18||n===21||(/^(?:students?|campers)$/.test(noun)?false:/^(?:kids|children)$/.test(noun)?n<18:n>=50&&n<100);
  text=text.replace(/(\d),(?=\d{3}\b)/g,'$1').replace(/\b(\d{1,3})\+(?=\s*(?:minutes?|mins?|people|persons|players|guests)\b)/g,'$1')
   .replace(/\b(\d{1,3})\+(?=\s*(students?|kids|children|campers|employees|residents)\b)/g,(t,n,noun)=>isAge(+n,noun)?t:n)
   .replace(/\b(group of \d{1,3})\+/g,'$1').replace(/\bfor (\d{1,3})\+/g,(t,n)=>isAge(+n,'')?` ${n}+`:`for ${n}`)

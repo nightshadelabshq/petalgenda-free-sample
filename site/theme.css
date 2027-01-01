@@ -282,3 +282,7 @@ section.lead.no-print{background-size:clamp(420px,40vw,540px) auto!important;min
 }
 @media screen and (min-width:761px) and (max-width:1180px){.top-bar .wordmark{flex:none;white-space:nowrap}}
 @media screen and (min-width:761px) and (max-width:900px) and (scripting:enabled){.top-bar:not(.menu-open) .all-pages~.pg-menu{font-size:.84rem;column-gap:8px}.top-bar:not(.menu-open) .all-pages~.pg-menu a:not([aria-current],[href="activities.html"],[href="hosts.html"],[href="quick.html"]){display:none}}
+
+/* Read aloud by screen readers, not shown. */
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.top-bar button:focus-visible{outline-color:#f0d492}

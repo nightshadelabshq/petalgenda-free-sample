@@ -9,7 +9,7 @@
 </head>
 <body class="new">
 <a class="skip" href="#main">Skip to content</a>
-<div class="top-bar"><a class="wordmark" href="index.html" aria-label="Petalgenda home"><img src="petalgenda-icon.svg" alt=""><span><b>Petalgenda</b><small>by Nightshade Labs</small></span></a><button type="button" class="all-pages" aria-expanded="false" onclick="this.setAttribute('aria-expanded',this.parentNode.classList.toggle('menu-open'))">All pages</button><nav class="pg-menu" aria-label="Site menu"><a href="index.html">Home</a><a href="place.html">By Place</a><a href="activities.html">Activities</a><a href="packs.html">Packs</a><a href="kits.html">Kits</a><a href="hosts.html">Shop Hosts</a><a href="become-host.html" aria-current="page">Become a Host</a><a href="venue-signup.html">Venue Sign-Up</a><a href="box.html">Host-in-a-Box</a><a href="quick.html">Emergency Button</a><a href="team.html">Team Events</a><a href="party.html">Party Kits</a><a href="studio.html">Activity Studio</a><a href="guide.html">Studio Planner Guide</a><a href="results.html">Record a Run</a><a href="privacy.html">Privacy</a></nav></div>
+<div class="top-bar"><a class="wordmark" href="index.html" aria-label="Petalgenda home"><img src="petalgenda-icon.svg" alt=""><span><b>Petalgenda</b><small>by Nightshade Labs</small></span></a><button type="button" class="all-pages" aria-expanded="false" onclick="this.setAttribute('aria-expanded',this.parentNode.classList.toggle('menu-open'))">All pages</button><nav class="pg-menu" aria-label="Site menu" onfocusin="event.target.matches(':focus-visible')&&event.target.scrollIntoView({block:'nearest',inline:'center'})"><a href="index.html">Home</a><a href="place.html">By Place</a><a href="activities.html">Activities</a><a href="packs.html">Packs</a><a href="kits.html">Kits</a><a href="hosts.html">Shop Hosts</a><a href="become-host.html" aria-current="page">Become a Host</a><a href="venue-signup.html">Venue Sign-Up</a><a href="box.html">Host-in-a-Box</a><a href="quick.html">Emergency Button</a><a href="team.html">Team Events</a><a href="party.html">Party Kits</a><a href="studio.html">Activity Studio</a><a href="guide.html">Studio Planner Guide</a><a href="results.html">Record a Run</a><a href="privacy.html">Privacy</a></nav></div>
 <main id="main" class="wrap">
 <div class="page-hero"><p class="eyebrow">For hosts</p><h1>Become a Host</h1><p>Try out a host profile and see how it would look.</p></div>
 <p class="quiet">Nothing on this page is saved or sent. Please use a made-up name, not a real one.</p>
@@ -24,7 +24,7 @@
 <p class="form-error" id="error" role="alert"></p>
 <p><button type="submit" class="button">Preview my profile</button></p>
 </form>
-<div id="preview"></div>
+<div id="preview" aria-live="polite"></div>
 <p class="send"><button type="button" disabled>Sign-up is not available yet</button></p>
 <noscript><p class="empty">This page needs JavaScript.</p></noscript>
 </main>

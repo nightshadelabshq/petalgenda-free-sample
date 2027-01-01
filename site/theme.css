@@ -272,3 +272,13 @@ section.lead.no-print{background-size:clamp(420px,40vw,540px) auto!important;min
 @media screen and (min-width:480px){body.new .form{background-size:62px auto,auto;padding-bottom:92px}}
 @media screen and (min-width:761px) and (max-width:899px){.p-guide .page-hero::before{background-size:160px auto,160px auto}}
 @media screen and (max-width:340px){body.new main .page-hero{background-size:88px auto}}
+/* Phones: the Emergency Button has its own full row in the open menu. */
+@media screen and (max-width:760px){.top-bar.menu-open .pg-menu a[href="quick.html"]{grid-column:1/-1;white-space:nowrap}}
+/* Narrower wide screens keep one header row: fewer links show beside "All pages". */
+@media screen and (min-width:761px) and (max-width:1180px) and (scripting:enabled){
+.top-bar:not(.menu-open) .all-pages~.pg-menu{flex-wrap:nowrap}
+.top-bar:not(.menu-open) .all-pages~.pg-menu a{white-space:nowrap}
+.top-bar:not(.menu-open) .all-pages~.pg-menu a:not([aria-current],[href="activities.html"],[href="packs.html"],[href="hosts.html"],[href="quick.html"]){display:none}
+}
+@media screen and (min-width:761px) and (max-width:1180px){.top-bar .wordmark{flex:none;white-space:nowrap}}
+@media screen and (min-width:761px) and (max-width:900px) and (scripting:enabled){.top-bar:not(.menu-open) .all-pages~.pg-menu{font-size:.84rem;column-gap:8px}.top-bar:not(.menu-open) .all-pages~.pg-menu a:not([aria-current],[href="activities.html"],[href="hosts.html"],[href="quick.html"]){display:none}}

@@ -89,7 +89,7 @@ function fit(){
  if(!timer||!p||!bar)return;
  p.classList.remove('fitted');p.style.removeProperty('font-size');
  const cue=stage.querySelector('.cue');cue.after(timer);
- const hidden=()=>document.getElementById('toggle').getBoundingClientRect().bottom-stage.getBoundingClientRect().top>innerHeight-bar.offsetHeight-4;
+ const hidden=()=>timer.getBoundingClientRect().bottom-stage.getBoundingClientRect().top>innerHeight-bar.offsetHeight-4;
  if(!hidden())return;
  p.classList.add('fitted');
  const least=innerWidth>760?30:22;
@@ -262,5 +262,5 @@ keep();
 draw(false);
 // Scores, names and ticks are written back after any change.
 ['click','change','input'].forEach(e=>stage.addEventListener(e,()=>{if(!restarting)keep();}));
-if(at>0)stage.insertAdjacentHTML('afterbegin',`<p class="quiet" role="status">This screen was reopened. You are in the same place; ${saved.held?'your timer is paused where you left it':'timers have started again'}.</p>`);fit();
+if(at>0)stage.insertAdjacentHTML('afterbegin',`<p class="quiet" role="status">This screen was reopened. You are in the same place; ${saved.held?'your timer is paused where you left it':'timers are back at the start, so press Start timer'}.</p>`);fit();
 })();

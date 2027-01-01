@@ -76,7 +76,7 @@ const hostCard=(h,f)=>{const want=partsOf(item),html=H.card(h,f.activity||want,f
 let forNote=null;
 if(item){forNote=document.createElement('p');
  const both=!dropped&&(anyAge.length||asked.age)&&(anyPlace.length||asked.place);
- forNote.innerHTML=`Looking for a host for <strong>${P.esc(item.title)}</strong>. ${both?'These sample hosts serve at least one of its ages and at least one of its places. ':''}${!partsOf(item).length?'They are matched by age and place, not by what is inside. ':PG.hosts.some(listedCount)?'Hosts who list its activities come first. ':'No sample host lists its activities yet, so they are matched by age and place only. '}Booking is per activity: open a profile to choose one.`;$('list').before(forNote);}
+ forNote.innerHTML=`Looking for a host for <strong>${P.esc(item.title)}</strong>. ${both?'These sample hosts serve at least one of its ages and at least one of its places. ':''}${!partsOf(item).length?'They are matched by age and place, not by what is inside. ':PG.hosts.some(listedCount)?'Hosts who list its activities come first. ':'No sample host lists its activities yet, so they are matched by age and place only. '}${item.parts&&PG.events.includes(item)?'Book the whole event, or open a profile to book one activity.':'Booking is per activity: open a profile to choose one.'}`;$('list').before(forNote);}
 function forget(){if(forNote)forNote.remove();forNote=item=null;}
 function undrop(){if(dropped)dropped.remove();dropped=null;}
 for(const id of ['fAge','fPlace'])$(id).addEventListener('change',()=>{forget();undrop();});

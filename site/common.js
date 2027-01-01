@@ -37,7 +37,7 @@ function filterList(opts){
  const form=els[0][1].closest('form.filters');
  if(form&&!form.closest('details')){
   const box=document.createElement('details');box.className='filter-box no-print';box.innerHTML='<summary>Filters</summary>';form.before(box);box.append(form);
-  const narrow=matchMedia('(max-width: 479.98px)'),set=()=>{box.open=!narrow.matches||[...Object.keys(controls),'ages','places'].some(k=>param(k))};
+  const narrow=matchMedia('(max-width: 479.98px)'),set=()=>{box.open=!narrow.matches||[...Object.keys(controls),...(param('for')?[]:['ages','places'])].some(k=>param(k))};
   set();narrow.addEventListener('change',set);
  }
  // How much of the list is open is kept in the history entry, so Back from a card restores it.
@@ -84,9 +84,14 @@ const ageWord=(lo,hi=lo)=>{const ids=PG.ages.filter(a=>{const [from,to]=a.range.
 const grade=n=>{const g=groupOf(+n+5);return g?` age:${g.id} `:' '};
 const GRADES=['first','second','third','fourth','fifth','sixth','seventh','eighth'];
 const RANGE='(\\d{1,2})(?:\\s*(?:-|–|to|and)\\s*(\\d{1,2}))?';
-const YEARS=new RegExp(`\\b${RANGE}[- ]?(?:(?:years?|yrs?)[- ]?olds?|yos?)\\b`,'g'),AGES=new RegExp(`\\bages?[- ]+${RANGE}\\b`,'g');
+const YEARS=new RegExp(`\\b${RANGE}[- ]?(?:(?:years?|yrs?)[- ]?olds?(?:['’]s)?|yos?)\\b`,'g'),AGES=new RegExp(`\\bages?[- ]+${RANGE}\\b`,'g');
 function plain(q){
- return String(q||'').toLowerCase().replace(/team[- ]?building/g,'teamwork').replace(/\bice[- ]break/g,'icebreak')
+ return String(q||'').toLowerCase()
+  // "under 5s", "over 60s" and "55+" are ages; "under 20 minutes" and "over 30 people" are not.
+  .replace(/\bunder[- ]?(\d{1,2})(?:[’']?s)?\b(?!\s*(?:minutes?|mins?|people|persons|players|guests))/g,(t,n)=>ageWord(1,n-1))
+  .replace(/\bover[- ]?(\d{2})(?:[’']?s)?\b(?!\s*(?:minutes?|mins?|people|persons|players|guests))/g,(t,n)=>ageWord(n,120))
+  .replace(/\b(\d{2})\+(?![\w+])/g,(t,n)=>ageWord(n,120))
+  .replace(/team[- ]?building/g,'teamwork').replace(/\bice[- ]break/g,'icebreak')
   // "St Patrick's" is one name; "st" alone would match every word that starts that way.
   .replace(/\b(?:st\.?|saint)[- ]?(patrick|valentine)(?:[’']?s)?\b/g,'$1').replace(/\bsit(?:ting)?[- ]down\b/g,'seated')
   .replace(/\bnew[- ]?year(?:[’']?s)?(?:[- ](?:eve|day))?\b/g,' newyear ')
@@ -95,7 +100,7 @@ function plain(q){
   .replace(YEARS,(t,a,b)=>ageWord(a,b)).replace(AGES,(t,a,b)=>ageWord(a,b))
   // "5th birthday" is an age; "4th of July" is not.
   .replace(/\b(\d{1,3})(?:st|nd|rd|th)?[- ]?(?=(?:birthday|bday)s?\b)/g,(t,n)=>ageWord(n))
-  .replace(/\b(?:toddlers?|pre[- ]?school(?:ers?)?|pre-k|early years)\b/g,' age:early ').replace(/\bteen(?:ager)?s?\b/g,' age:teens ').replace(/\btweens?\b/g,' age:tweens ').replace(/\b(?:older adults|elderly)\b/g,' age:seniors ')
+  .replace(/\b(?:toddlers?|pre[- ]?school(?:ers?)?|pre-k|early years)\b/g,' age:early ').replace(/(?<![:|])\bteen(?:ager)?s?\b/g,' age:teens ').replace(/(?<![:|])\btweens?\b/g,' age:tweens ').replace(/\b(?:older adults|elderly)\b/g,' age:seniors ')
   .replace(/\bmiddle[- ]school(?:ers?)?\b/g,' age:tweens school ').replace(/\bhigh[- ]school(?:ers?)?\b/g,' age:teens school ').replace(/\b(?:elementary|primary)[- ]school\b/g,' age:kids school ')
   .replace(/\bbdays?\b/g,'birthday');
 }
@@ -112,7 +117,7 @@ const terms=q=>plain(q).split(/\s+/).filter(w=>w&&!SKIP.includes(w));
 // Only what says it is for outdoors, with no indoor way to do it.
 const worksInside=a=>{const t=[a.title,a.summary,a.setup].join(' ');return !/outdoor/i.test(t)||/indoor|open window/i.test(t)};
 // Words that name a kind of place narrow the list to that place.
-const PLACE_WORDS={kindergarten:/\bkindergart(?:e?ner|en)s?\b/g,senior:/\b(?:senior[- ](?:cent(?:er|re)s?|living|homes?)|(?:care|nursing|retirement)[- ]homes?|assisted[- ]living)\b/g,school:/\b(?:schools?|classrooms?)\b/g,camp:/\bcamps?\b/g,venue:/\b(?:bars?|pubs?|venues?|brewery|breweries|taprooms?)\b/g,apartment:/\bapartments?(?:[- ](?:communit(?:y|ies)|buildings?|complex))?\b/g,office:/\b(?:offices?|workplaces?|co-?workers?|colleagues)\b/g,party:/\b(?:party|parties)\b/g};
+const PLACE_WORDS={kindergarten:/\bkindergart(?:e?ner|en)s?\b/g,senior:/\b(?:senior[- ](?:cent(?:er|re)s?|living|homes?)|(?:care|nursing|retirement)[- ]homes?|assisted[- ]living)\b/g,school:/\b(?:schools?|classrooms?)\b/g,camp:/\bcamps?\b/g,venue:/\b(?:bars?|pubs?|venues?|brewery|breweries|taprooms?)\b/g,apartment:/\bapartments?(?:[- ](?:communit(?:y|ies)|buildings?|complex))?\b/g,office:/\b(?:offices?|workplaces?|co-?workers?|colleagues|off[- ]?sites?|retreats?)\b/g,party:/\b(?:party|parties)\b/g};
 // Needs no one here has tested the activities for. The answer says so, and never picks them as "suitable".
 const CARE=/\b(?:dementia(?:[- ]friendly)?|alzheimer(?:[’']?s)?|memory[- ](?:care|loss)|wheel[- ]?chairs?(?:[- ](?:accessible|users?|friendly))?|(?:low|limited|reduced)[- ]mobility|accessib(?:le|ility)|disabilit(?:y|ies)|disabled|autis(?:m|tic)(?:[- ]friendly)?|sensory(?:[- ]friendly)?|(?:hard of hearing|hearing[- ](?:impaired|loss)|deaf)|(?:visually[- ]impaired|low[- ]vision|blind)(?![- ]?fold)|anxiety|adhd)\b/g;
 // Care words about moving: the list narrows to what is described as seated.
@@ -130,6 +135,8 @@ function readQuery(q,plural='activities'){
  const limit=(label,fits)=>{if(!limits.some(l=>l[0]===label))limits.push([label,fits])};
  const note=t=>{if(!extra.includes(t))extra.push(t)};
  let care='',seatedCare=false;
+ // Among equally good trivia results, the ones written for grown-ups come first.
+ if(/\btrivia\b/.test(text))soft.push('adults');
  take(CARE,t=>{care=care||t;seatedCare=seatedCare||SEATED_CARE.test(t)});
  if(care){
   note(`Petalgenda has not tested or rated anything here for “${care}” or any other health or access need.${seatedCare?' These are described as seated.':''} Read each one and judge for your group.`);
@@ -140,12 +147,16 @@ function readQuery(q,plural='activities'){
  text=text.replace(INSIDE,' ');
  take(/\bchair[- ](?:exercises?|workouts?|fitness|yoga|movement|games?)\b|\bseated[- ](?:exercises?|movement)\b/g,()=>{limit('movement',x=>partsOf(x).some(a=>a.kind==='movement'));limit('described as seated',describedSeated);note('These are gentle movement games described as seated, not an exercise programme.')});
  take(/\b(?:no|without|zero)[- ](?:supplies|materials|equipment|props|prep(?:aration)?)\b|\bnothing (?:needed|to (?:buy|bring|gather|prepare))\b/g,t=>{limit('no supplies',x=>!(x.supplies||[]).length);if(/prep/.test(t))note('These need no supplies. Each still has a short setup line to read first.')});
+ // "no pens or paper" rules out both, and "no writing" means no pens and no paper.
+ const things=NO_SUPPLY.map(([w])=>w).join('|');
+ text=text.replace(/\b(?:no|without|nothing to)[- ]writ(?:e|ing)\b/g,' no pens no paper ')
+  .replace(new RegExp(`\\b(no|without)[- ](${things})\\s+(?:or|and|nor)\\s+(?=(?:${things})\\b)`,'g'),'$1 $2 $1 ');
  for(const [word,id] of NO_SUPPLY)take(new RegExp(`\\b(?:no|without)[- ](?:${word})\\b`,'g'),()=>limit(`no ${id==='scarf'?'scarves':id==='pens'?'pens':id}`,x=>!usesSupply(x,id)));
  take(/\b(?:no|nothing to)[- ]print(?:ing)?\b/g,()=>note('Activities run from the screen; the Supplies line says what to gather.'));
  take(/\b(?:virtual|remote(?:[- ](?:workers?|teams?|staff))?|online|zoom)\b(?![- ]control)/g,()=>note('These are written for people in the same room, not for video calls.'));
  take(/\b(?:quiet|calm(?:ing)?|low[- ]energy)\b/g,()=>{limit('low energy',x=>energyIs(x,'low'));note(`Showing low-energy ${plural}. Low energy does not always mean silent.`);soft.push('quiet','calm')});
  take(/\b(?:(?:high|lots of)[- ]energy|energetic|active|(?:get )?(?:the )?wiggles(?: out)?|burn (?:off )?energy)\b/g,()=>{limit('high energy',x=>partsOf(x).some(a=>a.energy==='high'));soft.push('move')});
- take(/\b(?:not|non)[- ]?competitive\b|\bno (?:scores?|scoring|winners?)\b|\bco-?operative\b/g,()=>limit('no team scores',x=>partsOf(x).every(a=>!a.scored)));
+ take(/\b(?:not|non|nothing|no)[- ]?competit(?:ive|ion)\b|\bno (?:scores?|scoring|winners?)\b|\bco-?operative\b/g,()=>limit('no team scores',x=>partsOf(x).every(a=>!a.scored)));
  take(/\bcompetitive\b|\bwith (?:team )?scores?\b/g,()=>limit('team scores',x=>partsOf(x).some(a=>a.scored)));
  text=text.replace(/\b(?:no|without)[- ](?:talking|speaking|words)\b|\bnon[- ]?verbal\b/g,' silent ');
  take(/\b(?:inter[- ]?generational|mixed[- ]ages?|all ages|family|families|grand(?:parents?|kids?|children)(?: (?:and|with) grand(?:parents?|kids?|children))?)\b/g,()=>limit('children and adults together',x=>x.ages.includes('kids')&&x.ages.some(a=>a==='adults'||a==='seniors')));
@@ -155,15 +166,20 @@ function readQuery(q,plural='activities'){
  take(/\bhalf[- ](?:an[- ])?hour\b/g,()=>{minutes=30});
  take(/\b(?:an|one|1)[- ]hour\b/g,()=>{minutes=60});
  take(/\b(?:\d{1,3}\s*(?:-|–|to)\s*)?(\d{1,3})[- ]?(?:minutes?|mins?)\b/g,(t,n)=>{minutes=+n});
- take(/\b(\d{1,3})[- ](?:people|persons|players|guests)\b/g,(t,n)=>{people=+n});
+ take(/\b(\d{1,3})\+?[- ]?(?:people|persons|players|guests)\b/g,(t,n)=>{people=+n});
  // "for 50" and "30 kids" are head counts; "for 6 year olds" and "grade 3 kids" are not.
  take(/\bfor (\d{1,3})(?![\d-])(?!\s*(?:to\b|and\b)|[- ]?(?:years?|yrs?|yos?|st|nd|rd|th|grade)\b)/g,(t,n)=>{people=+n});
  text=text.replace(/(?<!(?:grade|ages?|-|–|to|and) *)\b([1-9]\d{1,2}) (?=(?:kids|children|adults|seniors|teens|students|campers|employees|residents)\b)/g,(t,n)=>{people=+n;return ''});
  text=plain(text);
  const places=[];
  for(const [id,re] of Object.entries(PLACE_WORDS))take(re,()=>{if(!places.includes(id))places.push(id)});
+ // "office party" or "bar party" means that place, not birthday-party places; at work or a bar it is for grown-ups.
+ let adultsOnly=false;
+ if(places.length>1&&places.includes('party')){places.splice(places.indexOf('party'),1);soft.push('party');adultsOnly=places.some(p=>p==='office'||p==='venue');}
  const all=text.split(/\s+/).filter(w=>w&&!SKIP.includes(w));
- const ages=all.filter(w=>w.startsWith('age:')).flatMap(w=>w.slice(4).split('|')),words=all.filter(w=>!w.startsWith('age:'));
+ const ages=all.filter(w=>w.startsWith('age:')).flatMap(w=>w.slice(4).split('|'));
+ if(adultsOnly&&!ages.length)ages.push('adults','seniors');
+ const words=all.filter(w=>!w.startsWith('age:'));
  const minutesOf=x=>x.minutes??(x.parts?partsOf(x).reduce((n,a)=>n+a.minutes,0):Infinity);
  if(places.length)limits.push([places.map(placeName).join(' or '),x=>x.places.some(p=>places.includes(p))]);
  if(ages.length)limits.push([ages.map(ageName).join(' or '),x=>x.ages.some(a=>ages.includes(a))]);
@@ -175,7 +191,8 @@ function readQuery(q,plural='activities'){
 // A word in the title counts most, then the kind and summary, then the tags (places, ages, supplies).
 function wordScore(a,w){
  const fields=[[a.title,100],[name(PG.kinds,a.kind),30],[a.summary,20],[a.say,5],[haystack(a),1]];
- return Math.max(0,...meant(w).map(s=>{const hit=fields.find(([t])=>wordStart(String(t||'').toLowerCase(),s));return hit?hit[1]+(s===w&&hit[1]>1?1:0):0}));
+ return Math.max(0,...meant(w).map(s=>{const hit=fields.find(([t])=>wordStart(String(t||'').toLowerCase(),s));// "trivia" means quizzes first; guessing games only after them.
+  return hit?(w==='trivia'&&s==='guess'?hit[1]*.3:hit[1]+(s===w&&hit[1]>1?1:0)):0}));
 }
 const scoreAll=(list,words)=>list.map(x=>{const s=words.map(w=>wordScore(x,w));return {x,found:s.filter(Boolean).length,score:s.reduce((t,n)=>t+n,0)}}).sort((a,b)=>b.found-a.found||b.score-a.score);
 // A few different things to try when nothing matches.
@@ -193,6 +210,7 @@ function rankSearch(list,q,noun='activity',plural='activities'){
   const next=pool.filter(fits);
   if(next.length)pool=next;else dropped=true,notes.push(`No ${noun} here fits “${label}”, so that was left out.`);
  }
+ if(!pool.every(x=>energyIs(x,'low'))){const i=notes.findIndex(n=>n.startsWith('Showing low-energy'));if(i>=0)notes.splice(i,1);}
  if(inside&&!dropped)notes.push(`Showing ${plural} that can run indoors.`);
  const scored=scoreAll(pool,words);
  // Words that became a limit still put the closest matches first.

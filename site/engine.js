@@ -46,7 +46,7 @@ function groupHint(){
  if(people<1)return '';
  const groups=Math.ceil(people/most);
  const hint=people>most?`Split into ${groups} groups of no more than ${Math.ceil(people/groups)}; each group takes up to ${most}.${groups>8?' Each group needs its own leader and a screen or printed sheet.':''}`
-  :people<least?`This is written for at least ${least}, so gather a few more if you can.`:'Keep everyone together as one group.';
+  :people<least?`This is written for at least ${least}, so gather a few more if you can.`:people>10&&event.parts.some(a=>a.scored)?'Make teams of about 4 to 6 people; use “Add a team” on the score panel.':'Keep everyone together as one group.';
  return `<p class="group"><strong>Group:</strong> ${people} ${people===1?'person':'people'}. ${hint}</p>`;
 }
 // With no head count given, say what size of group this is written for.

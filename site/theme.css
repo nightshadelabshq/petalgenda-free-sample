@@ -286,3 +286,6 @@ section.lead.no-print{background-size:clamp(420px,40vw,540px) auto!important;min
 /* Read aloud by screen readers, not shown. */
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .top-bar button:focus-visible{outline-color:#f0d492}
+
+/* A focused link is never left under the pinned Emergency Button on the narrowest phones. */
+@media(max-width:360px){.top-bar .pg-menu:focus-within a[href="quick.html"]:not(:focus){position:static!important}}

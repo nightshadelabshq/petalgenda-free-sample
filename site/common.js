@@ -67,7 +67,11 @@ function filterList(opts){
  for(const [,el] of els)el.addEventListener(el.tagName==='SELECT'?'change':'input',fresh);
  const clear=document.getElementById('clearFilters');
  if(clear)clear.addEventListener('click',()=>{for(const [,el] of els)el.value='';fresh()});
- draw();return draw;
+ // Arriving by a search or filtered link on a phone, start at the results. Back and reload keep their own place.
+ const narrowArrival=matchMedia('(max-width: 479.98px)').matches&&!history.state&&!location.hash&&Object.keys(controls).some(k=>param(k));
+ draw();
+ if(narrowArrival)requestAnimationFrame(()=>{if(!scrollY){count.style.scrollMarginTop='12px';count.scrollIntoView({block:'start'})}});
+ return draw;
 }
 // An age and a place chosen together must also go together (no adults-only filter at a school).
 const together=f=>!f.age||!f.place||find(PG.places,f.place).ages.includes(f.age);
@@ -86,13 +90,15 @@ const groupOf=n=>PG.ages.find(a=>{const [lo,hi]=a.range.split(/\D+/);return n>=+
 const ageWord=(lo,hi=lo)=>{const ids=PG.ages.filter(a=>{const [from,to]=a.range.split(/\D+/);return +lo<=(to?+to:999)&&+hi>=+from}).map(a=>a.id);return ids.length?` age:${ids.join('|')} `:' '};
 // Grade 1 starts at about six years old.
 const grade=n=>{const g=groupOf(+n+5);return g?` age:${g.id} `:' '};
+const NUMBERS=['one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
 const GRADES=['first','second','third','fourth','fifth','sixth','seventh','eighth'];
 const RANGE='(\\d{1,2})(?:\\s*(?:-|–|to|and)\\s*(\\d{1,2}))?';
 const YEARS=new RegExp(`\\b${RANGE}[- ]?(?:(?:years?|yrs?)[- ]?olds?(?:['’]s)?|yos?)\\b`,'g'),AGES=new RegExp(`\\bages?[- ]+${RANGE}\\b`,'g');
 const PUNCTUATION=/[,;!?()"“”]|\.(?=\s|$)|\+(?=\s|$)/g;
 function plain(q){
  return String(q||'').toLowerCase().replace(/(\d),(?=\d{3}\b)/g,'$1')
-  .replace(/\b(?:college|university|medical|nursing|grad(?:uate)?)[- ]students?\b/g,' age:adults ').replace(/\bgrown[- ]?ups?\b/g,' adults ')
+  .replace(/\b(?:college|university|medical|med|law|nursing|grad(?:uate)?)(?:[- ]aged?)?[- ](?:students?|kids|freshm[ae]n)\b|\bunder[- ]?grad(?:uate)?s?\b/g,' age:adults ')
+  .replace(new RegExp(`\\b(${NUMBERS.join('|')})(?=[- ](?:years?|yrs?)[- ]?olds?)`,'g'),(t,w)=>NUMBERS.indexOf(w)+1).replace(/\bgrown[- ]?ups?\b/g,' adults ')
   .replace(/\bstudents?[- ](?=retreats?\b|off[- ]?sites?\b)/g,' age:kids|tweens|teens ')
   // "under 5s", "over 60s" and "55+" are ages; "under 20 minutes" and "over 30 people" are not.
   .replace(/\bunder[- ]?(\d{1,2})(?:[’']?s)?\b(?!\s*(?:minutes?|mins?|people|persons|players|guests))/g,(t,n)=>ageWord(1,n-1))
@@ -121,7 +127,7 @@ const fitsPeople=(x,n)=>{const p=Math.floor(Number(n));return !(p>0)||(p>=x.min&
 // Words that ask for something that works inside, whatever the weather.
 const INSIDE=/\b(?:(?:rainy|wet)(?:[- ](?:days?|weather|play))?|rain[- ](?:days?|play)|bad weather|indoors?)\b/g;
 // Words that say nothing about what to look for.
-const SKIP=['game','games','night','activity','activities','a','an','the','for','event','events','afternoon','idea','ideas','our','my','we','us','i','of','with','and','or','to','at','in','on','some','something','need','want','please','fun','group','people','staff','community','communities','kit','kits','today','tonight','tomorrow','quick','short','filler','time','along','about','under','less','than','just','resident','residents','company','lunch','break','recess','after','club','church','scout','scouts','day','week','weekend','monday','tuesday','wednesday','thursday','friday','saturday','sunday','mondays','tuesdays','wednesdays','thursdays','fridays','saturdays','sundays'];
+const SKIP=['game','games','night','activity','activities','a','an','the','for','event','events','afternoon','idea','ideas','our','my','we','us','i','of','with','and','or','to','at','in','on','some','something','need','want','please','fun','group','people','staff','community','communities','kit','kits','today','tonight','tomorrow','quick','short','filler','time','along','about','under','less','than','just','resident','residents','employee','employees','company','lunch','break','recess','after','club','church','scout','scouts','day','week','weekend','monday','tuesday','wednesday','thursday','friday','saturday','sunday','mondays','tuesdays','wednesdays','thursdays','fridays','saturdays','sundays'];
 const CONTEXT=['company','lunch','break','recess','after','club','church','scout','scouts'];
 const terms=q=>plain(q).split(/\s+/).filter(w=>w&&!SKIP.includes(w));
 // Only what says it is for outdoors, with no indoor way to do it.
@@ -147,11 +153,11 @@ function readQuery(q,plural='activities'){
  let care='',seatedCare=false;
  // "20+ students", "group of 20+" and "15+ minutes" are counts and times, not ages. "for 55+" is an age; "for 30+" is a head count.
  // "18+" and "21+" are always ages. "65+ residents" and "13+ kids" are ages too; "30+ kids" is a head count.
- const isAge=(n,noun)=>n===18||n===21||(/^(?:students?|campers)$/.test(noun)?false:/^(?:kids|children)$/.test(noun)?n<18:n>=50&&n<100);
+ const isAge=(n,noun)=>n===18||n===21||(/^(?:students?|campers|teenagers)$/.test(noun)?false:/^(?:kids|children)$/.test(noun)?n<18:n>=50&&n<100);
  text=text.replace(/(\d),(?=\d{3}\b)/g,'$1').replace(/\b(\d{1,3})\+(?=\s*(?:minutes?|mins?|people|persons|players|guests)\b)/g,'$1')
   .replace(/\b(\d{1,3})\+(?=\s*(students?|kids|children|campers|employees|residents)\b)/g,(t,n,noun)=>isAge(+n,noun)?t:n)
   .replace(/\b(group of \d{1,3})\+/g,'$1').replace(/\bfor (\d{1,3})\+/g,(t,n)=>isAge(+n,'')?` ${n}+`:`for ${n}`)
-  .replace(/\bgroup of (\d{1,3})\b/g,(t,n)=>{people=+n;return ' '});
+  .replace(/\b(?:group|team|class|crowd|audience) of (\d{1,3})\b(?!\s*(?:to\b|-|year))/g,(t,n)=>{people=+n;return ' '});
  // Among equally good trivia results, the ones written for grown-ups come first.
  if(/\btrivia\b/.test(text))soft.push('adults');
  take(CARE,t=>{care=care||t;seatedCare=seatedCare||SEATED_CARE.test(t)});
@@ -189,6 +195,11 @@ function readQuery(q,plural='activities'){
  let usual=[];
  text=text.replace(/\b(?:baby|bridal|wedding)[- ](?:shower|reception|party)\b|\bweddings?\b/g,()=>{usual=['adults','seniors'];return ' party '})
   .replace(/\bsleep[- ]?overs?\b/g,()=>{usual=['kids','tweens','teens'];return ' party '});
+ // "Game night" on its own usually means grown-ups; a stated age or "family" still wins.
+ if(/\bgames? night\b/.test(text)){
+  soft.push('night','game','quiz','bingo');
+  if(!usual.length&&!limits.some(l=>l[0]==='children and adults together'))usual=['adults'];
+ }
  take(/\bbrain[- ]breaks?\b/g,()=>{minutes=10});
  take(/\bhalf[- ](?:an[- ])?hour\b/g,()=>{minutes=30});
  take(/\b(?:an|one|1)[- ]hour\b/g,()=>{minutes=60});
@@ -196,7 +207,7 @@ function readQuery(q,plural='activities'){
  take(/\b(\d{1,3})\+?[- ]?(?:people|persons|players|guests)\b/g,(t,n)=>{people=+n});
  // "for 50" and "30 kids" are head counts; "for 6 year olds" and "grade 3 kids" are not.
  take(/\bfor (\d{1,3})(?![\d-])(?!\s*(?:to\b|and\b)|[- ]?(?:years?|yrs?|yos?|st|nd|rd|th|grade)\b)/g,(t,n)=>{people=+n});
- text=text.replace(/(?<!(?:grade|ages?|-|–|to|and) *)\b([1-9]\d{1,2}) (?=(?:kids|children|adults|seniors|teens|students|campers|employees|residents)\b)/g,(t,n)=>{people=+n;return ''});
+ text=text.replace(/(?<!(?:grade|ages?|-|–|to|and) *)\b(?<!(?:under|over) +)([1-9]\d{0,2}) (?=(?:(?:college|university|medical|med|law|nursing|grad|graduate|high[- ]school|middle[- ]school|elementary|senior|adult)[- ])?(?:kids|children|adults|seniors|teens|teenagers|students|campers|employees|residents|grown[- ]?ups|undergrads)\b)/g,(t,n)=>{people=+n;return ''});
  text=plain(text);
  // A retreat or offsite for children or a school is not an office event.
  if(/\bage:(?:early|kids|tweens|teens)|\b(?:kids?|children|youth|schools?|camps?|students?)\b/.test(text))text=text.replace(/\b(?:off[- ]?sites?|retreats?)\b/g,' ');
@@ -226,7 +237,11 @@ function readQuery(q,plural='activities'){
  if(people)limits.push([`${people} people`,x=>fitsPeople(x,people)]);
  if(inside)limits.push(['indoors',worksInside]);
  const typed=text.split(/\s+/).filter(Boolean);
- if(!limits.length&&!care&&typed.every(w=>CONTEXT.includes(w)))words=typed;
+ if(!limits.length&&!care&&typed.every(w=>CONTEXT.includes(w))){
+  if(typed.includes('recess'))limits.push(['Kids or Tweens',x=>x.ages.some(a=>a==='kids'||a==='tweens')]);
+  else if(typed.includes('church'))note('No activity here is written for churches. Read each one and judge for your group.');
+  else words=typed;
+ }
  return {words,limits,inside,extra,soft,care,minutes,people,ages,places,minutesOf};
 }
 // A word in the title counts most, then the kind and summary, then the tags (places, ages, supplies).
@@ -280,10 +295,13 @@ function rankSearch(list,q,noun='activity',plural='activities'){
 }
 // Only what fits the whole query, best first. Used beside the activity results.
 function exactMatches(list,q){
- const {words,limits,care}=readQuery(q);
+ const {words,limits,care,soft}=readQuery(q);
  // Nothing is put forward beside a health or access need.
  if(care||!words.length&&!limits.length)return [];
- return scoreAll(list.filter(x=>limits.every(([,fits])=>fits(x))),words).filter(r=>r.found===words.length);
+ const found=scoreAll(list.filter(x=>limits.every(([,fits])=>fits(x))),words).filter(r=>r.found===words.length);
+ // A game night search puts events with "night" in the title first.
+ if(soft.includes('night'))for(const r of found)r.score+=wordScore(r.x,'night');
+ return found.sort((a,b)=>b.score-a.score);
 }
 const FIRST_PACK={id:'ready-to-run-01',href:'pack.html',title:'Ready-to-Run Activity Pack 01',summary:'Six seated activities with printable host pages and quick cues, plus a free Café sample page.',ages:['adults','seniors'],places:['senior','venue','apartment'],meta:'6 activities · 15 or 30 minutes each · Buying is not available yet'};
 // Up to three whole events, kits and packs for a search: the best of each sort first. Titles and summaries only.

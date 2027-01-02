@@ -22,6 +22,8 @@ const {PG,esc,param,options,activity,placeName}=P,H=P.hosts,box=document.getElem
 const h=H.host(param('host'));
 // Today in the visitor's own time zone; a request cannot be for a day that has passed.
 const today=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+// A chosen date is shown in words, not as 2027-01-09.
+const dayText=d=>new Date(d+'T00:00').toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'long',year:'numeric'});
 const past=d=>d&&d<today?'Choose today or a later date.':'';
 // With no host chosen, help pick one. The activity, age and place in the address are carried through.
 function chooser(){
@@ -80,7 +82,7 @@ function wholeEvent(ev){
   const place=$('bPlace').value,size=Number($('bSize').value),part=$('bPart').value,date=$('bDate').value;
   const bad=!place?'Choose a kind of place.':!Number.isInteger(size)||size<ev.min||size>ev.max?`Enter a group size from ${ev.min} to ${ev.max}.`:past(date)||(!part?'Choose a time of day.':'');
   $('error').textContent=bad;
-  $('preview').innerHTML=bad?'':`<section class="box request" aria-labelledby="rq"><h2 id="rq">Request preview (not sent)</h2><dl><dt>Host</dt><dd>${esc(h.name)} (fictional sample)</dd><dt>Event</dt><dd>${esc(ev.title)}</dd><dt>Place</dt><dd>${esc(placeName(place))}</dd><dt>Group size</dt><dd>${size} ${size===1?'person':'people'}</dd>${date?`<dt>Preferred date</dt><dd>${esc(date)}</dd>`:''}<dt>Preferred time</dt><dd>${esc(part)}</dd></dl><p>Booking is not open yet. You can run this one yourself today.</p><p class="actions"><a class="button" href="run.html?event=${esc(ev.id)}&amp;people=${size}">Run it yourself now</a></p></section>`;
+  $('preview').innerHTML=bad?'':`<section class="box request" aria-labelledby="rq"><h2 id="rq">Request preview (not sent)</h2><dl><dt>Host</dt><dd>${esc(h.name)} (fictional sample)</dd><dt>Event</dt><dd>${esc(ev.title)}</dd><dt>Place</dt><dd>${esc(placeName(place))}</dd><dt>Group size</dt><dd>${size} ${size===1?'person':'people'}</dd>${date?`<dt>Preferred date</dt><dd>${esc(dayText(date))}</dd>`:''}<dt>Preferred time</dt><dd>${esc(part)}</dd></dl><p>Booking is not open yet. You can run this one yourself today.</p><p class="actions"><a class="button" href="run.html?event=${esc(ev.id)}&amp;people=${size}">Run it yourself now</a></p></section>`;
  });
 }
 const whole=h&&P.find(PG.events,param('event'));
@@ -122,7 +124,7 @@ else{
   else if(past($('bDate').value))bad=past($('bDate').value);
   else if(!part)bad='Choose a time of day.';
   $('error').textContent=bad;
-  $('preview').innerHTML=bad?'':`<section class="box request" aria-labelledby="rq"><h2 id="rq">Request preview (not sent)</h2><dl><dt>Host</dt><dd>${esc(h.name)} (fictional sample)</dd><dt>Activity</dt><dd>${esc(a.title)}</dd><dt>Place</dt><dd>${esc(placeName(place))}</dd><dt>Group size</dt><dd>${size} ${size===1?'person':'people'}</dd>${$('bDate').value?`<dt>Preferred date</dt><dd>${esc($('bDate').value)}</dd>`:''}<dt>Preferred time</dt><dd>${esc(part)}</dd></dl><p>Booking is not open yet. You can run this one yourself today.</p><p class="actions"><a class="button" href="run.html?activity=${esc(a.id)}&amp;people=${size}">Run it yourself now</a><a class="ghost" href="activities.html">Back to activities</a></p></section>`;
+  $('preview').innerHTML=bad?'':`<section class="box request" aria-labelledby="rq"><h2 id="rq">Request preview (not sent)</h2><dl><dt>Host</dt><dd>${esc(h.name)} (fictional sample)</dd><dt>Activity</dt><dd>${esc(a.title)}</dd><dt>Place</dt><dd>${esc(placeName(place))}</dd><dt>Group size</dt><dd>${size} ${size===1?'person':'people'}</dd>${$('bDate').value?`<dt>Preferred date</dt><dd>${esc(dayText($('bDate').value))}</dd>`:''}<dt>Preferred time</dt><dd>${esc(part)}</dd></dl><p>Booking is not open yet. You can run this one yourself today.</p><p class="actions"><a class="button" href="run.html?activity=${esc(a.id)}&amp;people=${size}">Run it yourself now</a><a class="ghost" href="activities.html">Back to activities</a></p></section>`;
  });
 }
 </script>

@@ -28,7 +28,7 @@ const count=(n,one,many)=>`${n} ${n===1?one:many||one+'s'}`;
 if(!place){
  const card=p=>{const n=list=>list.filter(x=>x.places.includes(p.id)).length,href=`place.html?place=${esc(p.id)}`;
   return `<li class="card" data-id="${esc(p.id)}"><h3><a href="${href}">${esc(p.name)}</a></h3><ul class="chips" aria-label="Ages">${p.ages.map(a=>`<li>${esc(ageName(a))}</li>`).join('')}</ul><p class="meta">${[count(n(PG.activities),'activity','activities'),count(n(PG.events),'complete event'),count(n(packs),'pack'),count(n(PG.printKits)+n(PG.itemKits),'kit'),count(n(PG.hosts),'sample host')].join(' · ')}</p><div class="actions"><a class="ghost" href="${href}" aria-label="Open ${esc(p.name)}">See what suits it</a></div></li>`};
- box.innerHTML=`${param('place')?'<p class="empty">That link does not match a kind of place. Choose one below.</p>':''}<ul class="cards" id="places">${PG.places.map(card).join('')}</ul>`;
+ box.innerHTML=`${param('place')?'<p class="empty">That link does not match a kind of place. Choose one below.</p>':''}<h2 class="sr-only">Places</h2><ul class="cards" id="places">${PG.places.map(card).join('')}</ul>`;
 }else{
  const age=place.ages.includes(param('age'))?param('age'):'',f={age,place:place.id},q=esc(carry(f));
  document.title=place.name+' | Petalgenda';

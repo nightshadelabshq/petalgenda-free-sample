@@ -69,8 +69,10 @@ button.show-more{margin:18px auto;display:flex;background:transparent;color:inhe
 .change a{display:inline-block;padding:6px 0}.change span{font-size:.85rem}
 .prompt.fitted{max-width:36ch}
 .print-sheet{display:none}
-@media print{body.printing-sheet .print-sheet{display:block}body.printing-sheet #stage,body.printing-sheet main>.page-hero{display:none!important}.print-sheet{font-size:11pt;line-height:1.45}.print-sheet h1{font-size:20pt!important}.print-sheet h2{font-size:14pt!important;margin-top:16pt;break-after:avoid}.print-sheet li{break-inside:avoid;margin-bottom:6pt}.print-sheet p{margin:0 0 4pt}}
+@media print{body.printing-sheet .print-sheet{display:block}body.printing-sheet #stage,body.printing-sheet main>.page-hero{display:none!important}.print-sheet{font-size:11pt;line-height:1.45}.print-sheet h1{font-size:20pt!important}.print-sheet h2{font-size:14pt!important;margin-top:16pt;break-after:avoid}.print-sheet li{break-inside:avoid;margin-bottom:6pt}.print-sheet p{margin:0 0 4pt}.print-sheet>p:last-child{break-before:avoid}}
 @media screen{body.running .run-nav{position:sticky;bottom:0;z-index:5;background:#190b16;padding:10px 0}}
+/* Narrow phones: keep the timer and its chime box above the Back and Next bar. */
+@media screen and (max-width:479.98px){body.running .timer{margin:8px 0;gap:8px}body.running #clock{line-height:1}}
 /* Keyboard focus is scrolled clear of the fixed Back and Next bar. */
 @media screen{html:has(body.running){scroll-padding-bottom:90px}}
 /* On a short screen, such as a phone on its side, a fixed bar would cover the timer. */

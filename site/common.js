@@ -195,6 +195,14 @@ function readQuery(q,plural='activities'){
  let usual=[];
  text=text.replace(/\b(?:baby|bridal|wedding)[- ](?:shower|reception|party)\b|\bweddings?\b/g,()=>{usual=['adults','seniors'];return ' party '})
   .replace(/\bsleep[- ]?overs?\b/g,()=>{usual=['kids','tweens','teens'];return ' party '});
+ // Grown-up get-togethers nothing is written for by name: say so, and show what suits adults at a party.
+ text=text.replace(/\b(?:(?:girls|guys|ladies|lads|couples|singles)'?[- ]night(?:[- ](?:in|out))?|couples|(?:family |school |class )?reunion|house[- ]?warming(?: party)?|(?:retirement|engagement|bachelor(?:ette)?|hen|stag)[- ](?:party|do)|resident social)\b/g,t=>{
+  note(`Nothing here is written especially for “${t}”. These suit a get-together.`);
+  if(!/family|school|class/.test(t))usual=['adults','seniors'];
+  return ' party ';
+ });
+ text=text.replace(/\b(?:girl|boy|cub|brownie)[- ]scouts?(?: troop)?\b/g,()=>{usual=['kids','tweens'];return ' '});
+ take(/\bboard[- ]games?\b/g,()=>note('There are no board games here. These run from the screen with little to set out.'));
  // "Game night" on its own usually means grown-ups; a stated age or "family" still wins.
  if(/\bgames? night\b/.test(text)){
   soft.push('night','game','quiz','bingo');
@@ -264,7 +272,7 @@ function rankSearch(list,q,noun='activity',plural='activities'){
  let pool=list;
  for(const [label,fits] of limits){
   const next=pool.filter(fits);
-  if(next.length)pool=next;else dropped=true,notes.push(`No ${noun} here fits “${label}”, so that was left out.`);
+  if(next.length)pool=next;else dropped=true,notes.push(people>12&&label===`${people} people`?`No single ${noun} here takes ${people} people. Split into smaller groups.`:`No ${noun} here fits “${label}”, so that was left out.`);
  }
  if(!pool.every(x=>energyIs(x,'low'))){const i=notes.findIndex(n=>n.startsWith('Showing low-energy'));if(i>=0)notes.splice(i,1);}
  if(inside&&!dropped)notes.push(`Showing ${plural} that can run indoors.`);
